@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PMI Mindmap — Joel Franco</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#fafaf8;--bg2:#f0efeb;--text:#1a1a18;--text2:#555552;--text3:#888780;
+  --border:rgba(0,0,0,0.12);--border2:rgba(0,0,0,0.25);
+  --radius:8px;--radius-lg:12px;
+  --c-sap:#185FA5;--c-sap-bg:#E6F1FB;
+  --c-kpi:#534AB7;--c-kpi-bg:#EEEDFE;
+  --c-meto:#993C1D;--c-meto-bg:#FAECE7;
+  --c-soft:#0F6E56;--c-soft-bg:#E1F5EE;
+  --c-num:#A32D2D;--c-num-bg:#FCEBEB;
+  --c-center:#1a1a18;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1a1a18;--bg2:#252523;--text:#f0efe8;--text2:#a8a7a0;--text3:#6b6b65;
+    --border:rgba(255,255,255,0.12);--border2:rgba(255,255,255,0.25);
+    --c-sap:#85B7EB;--c-sap-bg:#042C53;
+    --c-kpi:#AFA9EC;--c-kpi-bg:#26215C;
+    --c-meto:#F0997B;--c-meto-bg:#4A1B0C;
+    --c-soft:#5DCAA5;--c-soft-bg:#04342C;
+    --c-num:#F09595;--c-num-bg:#501313;
+    --c-center:#f0efe8;
+  }
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow:hidden}
+.topbar{position:fixed;top:0;left:0;right:0;padding:12px 16px;background:var(--bg);border-bottom:0.5px solid var(--border);z-index:100;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.topbar h1{font-size:14px;font-weight:500}
+.topbar h1 span{color:var(--text3);font-weight:400;margin-left:8px}
+.controls{display:flex;gap:6px;align-items:center}
+.ctrl-btn{padding:6px 10px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--bg);color:var(--text);font-size:13px;cursor:pointer;display:flex;align-items:center;gap:5px}
+.ctrl-btn:hover{background:var(--bg2)}
+.ctrl-btn i{font-size:16px}
+.search-mini{position:fixed;top:60px;left:16px;right:16px;z-index:90}
+.search-mini input{width:100%;padding:8px 14px 8px 36px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--bg);color:var(--text);font-size:13px;outline:none}
+.search-mini i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:14px}
+.canvas-wrap{position:fixed;top:0;left:0;width:100vw;height:100vh;overflow:hidden;cursor:grab;touch-action:none}
+.canvas-wrap.dragging{cursor:grabbing}
+#mindmap{position:absolute;top:0;left:0;width:100%;height:100%}
+.legend{position:fixed;bottom:16px;left:16px;background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius);padding:8px 12px;font-size:11px;color:var(--text2);z-index:80;display:flex;flex-direction:column;gap:4px}
+.legend-row{display:flex;align-items:center;gap:6px}
+.legend-dot{width:10px;height:10px;border-radius:50%}
+.zoom-info{position:fixed;bottom:16px;right:16px;background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius);padding:6px 10px;font-size:11px;color:var(--text3);z-index:80}
+/* Modal */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);display:none;align-items:flex-start;justify-content:center;padding:1rem;z-index:200;overflow-y:auto}
+.overlay.show{display:flex}
+.modal{background:var(--bg);border-radius:var(--radius-lg);border:0.5px solid var(--border);padding:1.5rem;max-width:640px;width:100%;position:relative;margin:auto;animation:slideUp 0.2s ease}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-close{position:absolute;top:1rem;right:1rem;background:none;border:0.5px solid var(--border2);border-radius:var(--radius);padding:4px 10px;cursor:pointer;font-size:13px;color:var(--text2)}
+.modal-title{font-size:20px;font-weight:500;color:var(--text);margin-bottom:4px;padding-right:60px}
+.modal-sub{font-size:13px;color:var(--text2);margin-bottom:1.25rem}
+.section-label{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:0.06em;color:var(--text3);margin:1.25rem 0 6px}
+.definition{font-size:14px;color:var(--text);line-height:1.6}
+.info-box{border-radius:0 var(--radius) var(--radius) 0;padding:10px 14px;font-size:13px;line-height:1.6;margin:6px 0}
+.box-blue{background:#E6F1FB;border-left:3px solid #378ADD;color:#0C447C}
+.box-green{background:#E1F5EE;border-left:3px solid #1D9E75;color:#085041}
+.box-purple{background:#EEEDFE;border-left:3px solid #7F77DD;color:#3C3489}
+.box-amber{background:#FAEEDA;border-left:3px solid #BA7517;color:#633806}
+@media(prefers-color-scheme:dark){
+  .box-blue{background:#042C53;color:#B5D4F4}
+  .box-green{background:#04342C;color:#9FE1CB}
+  .box-purple{background:#26215C;color:#CECBF6}
+  .box-amber{background:#412402;color:#FAC775}
+}
+.term-block{margin-bottom:14px;padding-bottom:14px;border-bottom:0.5px solid var(--border)}
+.term-block:last-child{border-bottom:none}
+.term-block-name{font-size:13px;font-weight:500;margin-bottom:4px}
+.hint{position:fixed;top:104px;left:50%;transform:translateX(-50%);background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius);padding:8px 14px;font-size:12px;color:var(--text2);z-index:70;animation:fadeOut 4s forwards 2s}
+@keyframes fadeOut{to{opacity:0;visibility:hidden}}
+@media(max-width:640px){
+  .topbar h1 span{display:none}
+  .legend{font-size:10px;padding:6px 10px}
+  .modal{padding:1.25rem}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>PMI Mindmap <span>· Ingeniero de Activos</span></h1>
+  <div class="controls">
+    <button class="ctrl-btn" onclick="zoom(1.25)" title="Zoom in"><i class="ti ti-zoom-in"></i></button>
+    <button class="ctrl-btn" onclick="zoom(0.8)" title="Zoom out"><i class="ti ti-zoom-out"></i></button>
+    <button class="ctrl-btn" onclick="resetView()" title="Reset"><i class="ti ti-focus-centered"></i></button>
+  </div>
+</div>
+
+<div class="search-mini">
+  <i class="ti ti-search"></i>
+  <input type="text" id="search" placeholder="Buscar nodo (ej: MTBF, ransomware, SAP)..." oninput="searchNodes()">
+</div>
+
+<div class="hint" id="hint">Arrastra para mover · pellizca o rueda para zoom · clic en un nodo para detalle</div>
+
+<div class="canvas-wrap" id="canvas-wrap">
+  <svg id="mindmap" viewBox="0 0 1600 1200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>
+</div>
+
+<div class="legend">
+  <div class="legend-row"><span class="legend-dot" style="background:#185FA5"></span>SAP</div>
+  <div class="legend-row"><span class="legend-dot" style="background:#534AB7"></span>KPIs</div>
+  <div class="legend-row"><span class="legend-dot" style="background:#993C1D"></span>Metodologías</div>
+  <div class="legend-row"><span class="legend-dot" style="background:#0F6E56"></span>Soft skills</div>
+  <div class="legend-row"><span class="legend-dot" style="background:#A32D2D"></span>Mis números</div>
+</div>
+
+<div class="zoom-info" id="zoom-info">100%</div>
+
+<div class="overlay" id="overlay" onclick="closeOutside(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModal()"><i class="ti ti-x"></i> Cerrar</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+const DATA = [
+  {id:"sap-pm",cat:"sap",title:"SAP PM",short:"Plant Maintenance — planes preventivos y órdenes de trabajo",
+  terms:[
+    {name:"SAP PM",def:"Módulo Plant Maintenance. Gestiona órdenes de trabajo, planes preventivos, historial de equipos.",ex:"Plan 'cambiar aceite cada 500h' → SAP genera orden automática."},
+    {name:"Órdenes de trabajo",def:"Cada intervención se registra con costo, tiempo y técnico asignado.",ex:""},
+    {name:"Planes de mantenimiento",def:"Calendario automático: tareas recurrentes por tiempo, horas de uso o eventos.",ex:""}
+  ],
+  interviewer:"'¿Qué módulos de SAP usaste?' — responde: PM para planes y órdenes, MM para refacciones.",
+  answer:"'En PM diseñé los planes preventivos y tracé cada reparación. Cumplimiento al 91%.'",
+  myNum:"91% cumplimiento preventivo. Migración Intelisis → SAP Business One. Módulos PM + MM."},
+
+  {id:"sap-mm",cat:"sap",title:"SAP MM",short:"Materials Management — refacciones, min/máx, compras",
+  terms:[
+    {name:"SAP MM",def:"Materials Management. Controla inventario de refacciones, catálogos, compras automáticas, consumo por equipo.",ex:""},
+    {name:"Min/máx",def:"Mínimo: si stock baja de X, genera orden de compra automática. Máximo: límite para no sobreacumular.",ex:"Rodamientos mín=5, máx=15. Si tienes 4 → compra hasta 15."},
+    {name:"Catálogo de materiales",def:"Base de datos en SAP con código, descripción y proveedor de cada refacción.",ex:""}
+  ],
+  interviewer:"'¿Cómo controlabas el inventario?' — menciona min/máx, consumo vs. presupuesto, evitar paros por falta de repuestos.",
+  answer:"'En MM configuré min/máx para evitar paros por refacciones. ~30% ahorro en correctivo.'",
+  myNum:"~30% ahorro en correctivo. Niveles mín/máx en refacciones críticas de flota."},
+
+  {id:"cmms",cat:"sap",title:"CMMS",short:"Sistema computarizado de gestión de mantenimiento",
+  terms:[
+    {name:"CMMS",def:"Computerized Maintenance Management System. Software que centraliza información de mantenimiento. SAP PM es un CMMS.",ex:"Aro Asfaltos: diseñaste CMMS con trazabilidad antes de migrar a SAP."},
+    {name:"Trazabilidad",def:"Rastrear historial completo: quién intervino, cuándo, qué se hizo, refacciones, costo.",ex:""}
+  ],
+  interviewer:"Énfasis: antes no había control, tú lo diseñaste y mediste impacto con KPIs.",
+  answer:"'Diseñé el CMMS con trazabilidad completa en ERP. De 0% control formal a 91% cumplimiento preventivo.'",
+  myNum:"De cero control a sistema con KPIs semanales. +41% disponibilidad de flota."},
+
+  {id:"mttr-mtbf",cat:"kpi",title:"MTTR / MTBF",short:"Tiempo promedio de reparación y entre fallas",
+  terms:[
+    {name:"MTTR",def:"Mean Time To Repair. Promedio para reparar un equipo. Meta: reducirlo.",ex:"3 reparaciones: 2h, 4h, 6h → MTTR = 4h."},
+    {name:"MTBF",def:"Mean Time Between Failures. Promedio entre fallos. Mide confiabilidad. Meta: aumentarlo.",ex:"Equipo falla cada 3 semanas → MTBF = 21 días."},
+    {name:"Relación",def:"Buen preventivo aumenta MTBF y reduce MTTR.",ex:""}
+  ],
+  interviewer:"'¿Cómo medías el desempeño del plan?' — nombra MTTR, MTBF y cómo los visualizabas.",
+  answer:"'Monitoreaba MTTR y MTBF semana a semana en Power BI. MTBF subió con preventivo.'",
+  myNum:"KPIs semanales en Power BI desde Excel. Cortes cada 7 días."},
+
+  {id:"oee",cat:"kpi",title:"OEE",short:"Disponibilidad × Rendimiento × Calidad",
+  terms:[
+    {name:"OEE",def:"Overall Equipment Effectiveness. Disponibilidad × Rendimiento × Calidad. Meta manufactura: >85%.",ex:""},
+    {name:"Disponibilidad",def:"% de tiempo que el equipo operó vs. tiempo programado.",ex:"Si debía operar 10h pero paró 2h → 80%."},
+    {name:"Rendimiento",def:"Velocidad real vs. velocidad teórica máxima.",ex:""},
+    {name:"Calidad",def:"Piezas buenas vs. total producido.",ex:""}
+  ],
+  interviewer:"No usaste OEE en Aro (es flota). Sé honesto: 'Usé disponibilidad; OEE lo aplicaría en línea de producción PMI.'",
+  answer:"'Mi foco fue disponibilidad de flota. En PMI aplicaría OEE completo en cada línea.'",
+  myNum:"+41% disponibilidad flota. No OEE directo — referencia disponibilidad."},
+
+  {id:"downtime",cat:"kpi",title:"Downtime",short:"Tiempo muerto — planeado vs. no planeado",
+  terms:[
+    {name:"No planeado",def:"Paro sorpresa, el más costoso. Objetivo: minimizar con preventivo.",ex:"Aro Asfaltos: quejas constantes del área de obra = downtime no planeado."},
+    {name:"Planeado",def:"Paro programado para preventivo. Aceptable y controlado.",ex:""},
+    {name:"Costo/hora",def:"En PMI, cada hora de paro puede costar $50,000+ MXN. Justifica inversión preventiva.",ex:""}
+  ],
+  interviewer:"Ancla decisiones de presupuesto en costo del downtime no planeado. Argumento más poderoso en manufactura.",
+  answer:"'Costo de paro no planeado >> costo preventivo. Eso guía mi priorización.'",
+  myNum:"Aro Asfaltos: de reactivo 100% a preventivo programado → -41% paros."},
+
+  {id:"rcm",cat:"metodologia",title:"Causa raíz",short:"Ishikawa, 5 Porqués, Pareto",
+  terms:[
+    {name:"Ishikawa",def:"Espina de pescado. 6Ms: Máquina, Mano de obra, Método, Material, Medio ambiente, Medición.",ex:""},
+    {name:"5 Porqués",def:"Preguntar '¿por qué?' 5 veces hasta la causa raíz.",ex:"Falla → rodamiento roto → sin lubricación → no hay plan → causa raíz."},
+    {name:"Pareto",def:"80% problemas vienen del 20% de causas. Ataca primero los fallos más frecuentes.",ex:""}
+  ],
+  interviewer:"Mala: 'lo arreglé'. Buena: 'usé 5 Porqués → era operación, no equipo → capacitación.'",
+  answer:"'Fallo recurrente: histórico → 5 Porqués → causa raíz → CAPA.'",
+  myNum:"Distinguiste fallos de equipo vs. mala operación. Menciónalo como ejemplo."},
+
+  {id:"fmea",cat:"metodologia",title:"FMEA / AMEF",short:"Análisis de modos de falla",
+  terms:[
+    {name:"FMEA",def:"¿Qué puede fallar? ¿Cuál es el impacto? ¿Cómo lo prevenimos?",ex:""},
+    {name:"RPN",def:"Severidad × Ocurrencia × Detección. Prioriza qué fallos atacar primero.",ex:"RPN alto = primer candidato a preventivo."},
+    {name:"Aplicación",def:"FMEA en equipos críticos → alimenta plan preventivo en SAP PM.",ex:""}
+  ],
+  interviewer:"'¿Cómo decides qué incluir en preventivo?' — menciona FMEA para priorizar por criticidad.",
+  answer:"'AMEF en equipos críticos → modos de falla de alto impacto → tareas preventivas en SAP PM.'",
+  myNum:"AMEF en taller Aro Asfaltos para priorizar máquinas con mayor riesgo de paro."},
+
+  {id:"capa",cat:"metodologia",title:"CAPA",short:"Correctivo + Preventivo documentado",
+  terms:[
+    {name:"Correctivo",def:"Reparar el problema inmediato. Regresa el equipo a operación.",ex:""},
+    {name:"Preventivo",def:"Cambiar algo para que no vuelva: plan, procedimiento, capacitación.",ex:""},
+    {name:"Documentación",def:"Qué pasó, qué se hizo, responsable, fecha de cierre.",ex:"Ransomware → correctivo: recuperar datos. Preventivo: respaldo + ciberseguridad."}
+  ],
+  interviewer:"PMI quiere ver que cierras el ciclo con CAPA formal. Tu caso ransomware es el mejor ejemplo.",
+  answer:"'Cada fallo se cierra con CAPA: acción inmediata + cambio permanente.'",
+  myNum:"Turbo Control: CAPA en turbomaquinaria. Aro: CAPA post-ransomware con ROI."},
+
+  {id:"lean",cat:"metodologia",title:"Lean Six Sigma",short:"Eliminar desperdicio y variabilidad. 5S de base.",
+  terms:[
+    {name:"Lean",def:"Eliminar desperdicios. Paro no planeado = desperdicio puro.",ex:""},
+    {name:"Six Sigma",def:"Reducir variabilidad. Tiempos de reparación inconsistentes = costo impredecible.",ex:""},
+    {name:"5S",def:"Sort, Set, Shine, Standardize, Sustain.",ex:""},
+    {name:"Kaizen",def:"Mejora continua incremental. Cultura que PMI busca.",ex:""}
+  ],
+  interviewer:"Menciona Lean Six Sigma como marco de pensamiento. 'Busco desperdicio: tiempo muerto, retrabajos, variabilidad.'",
+  answer:"'Lean para eliminar paros, Six Sigma para estandarizar tiempos. 5S como base.'",
+  myNum:"Lean → ~30% ahorro en correctivo. 5S en Lumbra."},
+
+  {id:"fat-sat",cat:"metodologia",title:"FAT / SAT",short:"Pruebas de aceptación de equipo",
+  terms:[
+    {name:"FAT",def:"Factory Acceptance Test. Pruebas en fábrica del fabricante antes de enviar.",ex:""},
+    {name:"SAT",def:"Site Acceptance Test. Pruebas en tu planta cuando llega el equipo.",ex:""},
+    {name:"Protocolos",def:"Documentos con criterios de aprobación, firmas y fechas.",ex:""}
+  ],
+  interviewer:"Si preguntan integración de equipo nuevo — menciona FAT/SAT.",
+  answer:"'En GD Installazioni estandaricé FAT/SAT. Aplicaría lo mismo en PMI.'",
+  myNum:"GD Installazioni (may–oct 2023): FAT/SAT y control de cambios."},
+
+  {id:"conflicto",cat:"soft",title:"Manejo de conflicto",short:"Datos > opiniones. ROI > autoridad.",
+  terms:[
+    {name:"Tu historia estrella",def:"Ransomware Aro: solicitaste presupuesto → negado → ataque → mostraste costo real vs. prevención → aprobado + extra.",ex:""},
+    {name:"El patrón",def:"1) Identifica problema. 2) Cuantifica costo de NO actuar. 3) Propón con menor costo. 4) Escala con datos.",ex:""}
+  ],
+  interviewer:"PMI valoró: adaptabilidad, no confrontacional, influir con ROI.",
+  answer:"'Cuando dicen no, cuantifico riesgo de no actuar y propongo alternativas con menor costo.'",
+  myNum:"Caso estrella para behavioral questions. Costo recuperación > costo prevención → presupuesto + extra."},
+
+  {id:"primer-dia",cat:"soft",title:"Primeros 30 días",short:"Personas → datos → propuesta",
+  terms:[
+    {name:"Semana 1",def:"Reunirte con supervisor de taller y operaciones. ¿Qué equipo duele más?",ex:"La gente que opera sabe la respuesta."},
+    {name:"Semanas 2–3",def:"Histórico de paros. Patrones. Calcular MTBF actual.",ex:""},
+    {name:"Días 30–60",def:"Propuesta con KPIs, plan preventivo y costo estimado.",ex:""}
+  ],
+  interviewer:"Tu mejor respuesta en la entrevista. 'Primero hablo con quien opera.'",
+  answer:"'Semana 1: hablo con taller. Semana 2: histórico. Día 30: propuesta con KPIs.'",
+  myNum:"Secuencia a memorizar: personas → datos → propuesta."},
+
+  {id:"sap-nivel",cat:"soft",title:"Nivel SAP",short:"Intermedio. Honesto. Coordiné más que ejecuté.",
+  terms:[
+    {name:"Tu nivel real",def:"Lideraste migración Intelisis → SAP Business One. Blueprint, validación, capacitación. PM y MM.",ex:""},
+    {name:"Qué no dominas",def:"Configuración avanzada. Transacciones que requieren consultor SAP.",ex:""},
+    {name:"Cómo manejarlo",def:"'No lo trabajé directamente, pero sé documentarme rápido.'",ex:""}
+  ],
+  interviewer:"PMI sabe la diferencia consultor SAP vs. implementador. Tú eres implementador con conocimiento funcional.",
+  answer:"'Intermedio: lideré migración y me capacité. PM y MM. Reconozco funcionalidades por aprender.'",
+  myNum:"Migración Intelisis → SAP B1. Blueprint, flujos, capacitación → mejor trazabilidad."},
+
+  {id:"numeros-clave",cat:"numeros",title:"Números clave",short:"Memoriza estos 5 datos",
+  terms:[
+    {name:"+41%",def:"Mejora en cumplimiento general de mantenimiento.",ex:""},
+    {name:"91%",def:"Cumplimiento de preventivo en taller.",ex:""},
+    {name:"~30%",def:"Ahorro en correctivo con Lean Six Sigma.",ex:""},
+    {name:"Stack KPIs",def:"Excel → Power BI. Cortes semanales.",ex:""},
+    {name:"0 → CMMS",def:"Pasaste de cero control a sistema con trazabilidad.",ex:""}
+  ],
+  interviewer:"PMI va a pedir números. Si dudas, pierdes credibilidad.",
+  answer:"'41% cumplimiento general, 91% en taller. 30% ahorro correctivo. Power BI semanal.'",
+  myNum:"TUS números. Defiéndelos: baseline, qué hiciste, cómo lo mediste."},
+
+  {id:"presupuesto",cat:"numeros",title:"Presupuesto",short:"Preventivo > IoT > spare parts",
+  terms:[
+    {name:"Marco de decisión",def:"Sin datos no priorizo bien. Con datos: preventivo crítico > IoT (si ROI) > spare parts.",ex:""},
+    {name:"ROI de IoT",def:"¿El ahorro anual supera la inversión en 12–18 meses?",ex:""},
+    {name:"Validar resultados",def:"IoT da 8% en vez del 20%: diagnostica instalación → calibración → cálculo.",ex:""}
+  ],
+  interviewer:"PMI espera que pidas datos antes de decidir. 'Sin datos no puedo priorizar bien' es respuesta madura.",
+  answer:"'Primero datos: historial, costo/hora, criticidad. Luego: preventivo > IoT validado > spare parts.'",
+  myNum:"-30% en correctivo valida tu criterio."}
+];
+
+const CATS = {
+  sap:{label:"SAP",color:"#185FA5",bg:"#E6F1FB"},
+  kpi:{label:"KPIs",color:"#534AB7",bg:"#EEEDFE"},
+  metodologia:{label:"Metodologías",color:"#993C1D",bg:"#FAECE7"},
+  soft:{label:"Soft skills",color:"#0F6E56",bg:"#E1F5EE"},
+  numeros:{label:"Mis números",color:"#A32D2D",bg:"#FCEBEB"}
+};
+
+const W=1600, H=1200, CX=W/2, CY=H/2;
+const CENTER_R=70;
+const BRANCH_R=240;
+const LEAF_R=440;
+
+function buildMindmap(){
+  const svg=document.getElementById('mindmap');
+  svg.innerHTML='';
+  const ns='http://www.w3.org/2000/svg';
+  
+  // Get computed center color
+  const isDark=window.matchMedia('(prefers-color-scheme:dark)').matches;
+  const centerFill=isDark?'#f0efe8':'#1a1a18';
+  const centerText=isDark?'#1a1a18':'#fafaf8';
+  const textColor=isDark?'#f0efe8':'#1a1a18';
+  const lineColor=isDark?'rgba(255,255,255,0.15)':'rgba(0,0,0,0.15)';
+  
+  const catKeys=Object.keys(CATS);
+  const branchAngles={};
+  catKeys.forEach((k,i)=>{
+    branchAngles[k]=(i/catKeys.length)*Math.PI*2 - Math.PI/2;
+  });
+  
+  // Draw lines first (so they're behind nodes)
+  const linesGroup=document.createElementNS(ns,'g');
+  linesGroup.setAttribute('id','lines');
+  svg.appendChild(linesGroup);
+  
+  // Center → branches
+  catKeys.forEach(k=>{
+    const angle=branchAngles[k];
+    const bx=CX+Math.cos(angle)*BRANCH_R;
+    const by=CY+Math.sin(angle)*BRANCH_R;
+    const line=document.createElementNS(ns,'line');
+    line.setAttribute('x1',CX);
+    line.setAttribute('y1',CY);
+    line.setAttribute('x2',bx);
+    line.setAttribute('y2',by);
+    line.setAttribute('stroke',CATS[k].color);
+    line.setAttribute('stroke-width','2');
+    line.setAttribute('opacity','0.5');
+    linesGroup.appendChild(line);
+  });
+  
+  // Group leaves by category
+  const grouped={};
+  catKeys.forEach(k=>grouped[k]=[]);
+  DATA.forEach(d=>grouped[d.cat].push(d));
+  
+  // Branches → leaves
+  catKeys.forEach(k=>{
+    const branchAngle=branchAngles[k];
+    const bx=CX+Math.cos(branchAngle)*BRANCH_R;
+    const by=CY+Math.sin(branchAngle)*BRANCH_R;
+    const leaves=grouped[k];
+    const spread=Math.PI/3.2; // angular spread for leaves
+    leaves.forEach((leaf,i)=>{
+      const t=leaves.length===1?0.5:i/(leaves.length-1);
+      const leafAngle=branchAngle - spread/2 + spread*t;
+      const lx=CX+Math.cos(leafAngle)*LEAF_R;
+      const ly=CY+Math.sin(leafAngle)*LEAF_R;
+      leaf._x=lx;
+      leaf._y=ly;
+      // curved line
+      const path=document.createElementNS(ns,'path');
+      const mx=(bx+lx)/2;
+      const my=(by+ly)/2;
+      path.setAttribute('d',`M${bx},${by} Q${mx},${my} ${lx},${ly}`);
+      path.setAttribute('stroke',CATS[k].color);
+      path.setAttribute('stroke-width','1.5');
+      path.setAttribute('fill','none');
+      path.setAttribute('opacity','0.35');
+      linesGroup.appendChild(path);
+    });
+  });
+  
+  // Draw branch nodes
+  const branchGroup=document.createElementNS(ns,'g');
+  svg.appendChild(branchGroup);
+  catKeys.forEach(k=>{
+    const angle=branchAngles[k];
+    const bx=CX+Math.cos(angle)*BRANCH_R;
+    const by=CY+Math.sin(angle)*BRANCH_R;
+    const cat=CATS[k];
+    const g=document.createElementNS(ns,'g');
+    g.setAttribute('class','branch-node');
+    g.setAttribute('data-cat',k);
+    g.style.cursor='pointer';
+    g.addEventListener('click',()=>filterByCategory(k));
+    
+    const rect=document.createElementNS(ns,'rect');
+    rect.setAttribute('x',bx-60);
+    rect.setAttribute('y',by-22);
+    rect.setAttribute('width','120');
+    rect.setAttribute('height','44');
+    rect.setAttribute('rx','22');
+    rect.setAttribute('fill',cat.color);
+    rect.setAttribute('stroke',cat.color);
+    rect.setAttribute('stroke-width','2');
+    g.appendChild(rect);
+    
+    const text=document.createElementNS(ns,'text');
+    text.setAttribute('x',bx);
+    text.setAttribute('y',by+5);
+    text.setAttribute('text-anchor','middle');
+    text.setAttribute('fill','#ffffff');
+    text.setAttribute('font-size','15');
+    text.setAttribute('font-weight','500');
+    text.textContent=cat.label;
+    g.appendChild(text);
+    
+    branchGroup.appendChild(g);
+  });
+  
+  // Draw leaf nodes
+  const leafGroup=document.createElementNS(ns,'g');
+  svg.appendChild(leafGroup);
+  DATA.forEach(d=>{
+    const cat=CATS[d.cat];
+    const g=document.createElementNS(ns,'g');
+    g.setAttribute('class','leaf-node');
+    g.setAttribute('data-id',d.id);
+    g.style.cursor='pointer';
+    g.addEventListener('click',e=>{e.stopPropagation();openModal(d.id)});
+    
+    // Title sized to fit
+    const titleLen=d.title.length;
+    const w=Math.max(110,titleLen*9+30);
+    
+    const rect=document.createElementNS(ns,'rect');
+    rect.setAttribute('x',d._x-w/2);
+    rect.setAttribute('y',d._y-20);
+    rect.setAttribute('width',w);
+    rect.setAttribute('height','40');
+    rect.setAttribute('rx','8');
+    rect.setAttribute('fill',cat.bg);
+    rect.setAttribute('stroke',cat.color);
+    rect.setAttribute('stroke-width','1.5');
+    g.appendChild(rect);
+    
+    const text=document.createElementNS(ns,'text');
+    text.setAttribute('x',d._x);
+    text.setAttribute('y',d._y+5);
+    text.setAttribute('text-anchor','middle');
+    text.setAttribute('fill',cat.color);
+    text.setAttribute('font-size','13');
+    text.setAttribute('font-weight','500');
+    text.textContent=d.title;
+    g.appendChild(text);
+    
+    leafGroup.appendChild(g);
+  });
+  
+  // Center node (draw last to be on top)
+  const centerG=document.createElementNS(ns,'g');
+  centerG.style.cursor='pointer';
+  centerG.addEventListener('click',resetView);
+  
+  const circle=document.createElementNS(ns,'circle');
+  circle.setAttribute('cx',CX);
+  circle.setAttribute('cy',CY);
+  circle.setAttribute('r',CENTER_R);
+  circle.setAttribute('fill',centerFill);
+  centerG.appendChild(circle);
+  
+  const t1=document.createElementNS(ns,'text');
+  t1.setAttribute('x',CX);
+  t1.setAttribute('y',CY-6);
+  t1.setAttribute('text-anchor','middle');
+  t1.setAttribute('fill',centerText);
+  t1.setAttribute('font-size','15');
+  t1.setAttribute('font-weight','500');
+  t1.textContent='Entrevista';
+  centerG.appendChild(t1);
+  
+  const t2=document.createElementNS(ns,'text');
+  t2.setAttribute('x',CX);
+  t2.setAttribute('y',CY+14);
+  t2.setAttribute('text-anchor','middle');
+  t2.setAttribute('fill',centerText);
+  t2.setAttribute('font-size','15');
+  t2.setAttribute('font-weight','500');
+  t2.textContent='PMI';
+  centerG.appendChild(t2);
+  
+  svg.appendChild(centerG);
+}
+
+// Pan & Zoom
+let scale=1, panX=0, panY=0;
+let isPanning=false, startX=0, startY=0, startPanX=0, startPanY=0;
+const wrap=document.getElementById('canvas-wrap');
+const svg=document.getElementById('mindmap');
+
+function updateTransform(){
+  svg.style.transform=`translate(${panX}px,${panY}px) scale(${scale})`;
+  svg.style.transformOrigin='center center';
+  document.getElementById('zoom-info').textContent=Math.round(scale*100)+'%';
+}
+
+function zoom(factor){
+  scale=Math.max(0.4,Math.min(3,scale*factor));
+  updateTransform();
+}
+
+function resetView(){
+  scale=1;panX=0;panY=0;
+  updateTransform();
+  document.querySelectorAll('.leaf-node,.branch-node').forEach(n=>{n.style.opacity='1'});
+}
+
+wrap.addEventListener('mousedown',e=>{
+  if(e.target.closest('.leaf-node')||e.target.closest('.branch-node'))return;
+  isPanning=true;
+  wrap.classList.add('dragging');
+  startX=e.clientX;
+  startY=e.clientY;
+  startPanX=panX;
+  startPanY=panY;
+});
+window.addEventListener('mousemove',e=>{
+  if(!isPanning)return;
+  panX=startPanX+(e.clientX-startX);
+  panY=startPanY+(e.clientY-startY);
+  updateTransform();
+});
+window.addEventListener('mouseup',()=>{isPanning=false;wrap.classList.remove('dragging')});
+
+wrap.addEventListener('wheel',e=>{
+  e.preventDefault();
+  const factor=e.deltaY<0?1.1:0.9;
+  zoom(factor);
+},{passive:false});
+
+// Touch
+let lastTouchDist=0;
+wrap.addEventListener('touchstart',e=>{
+  if(e.touches.length===1){
+    if(e.target.closest('.leaf-node')||e.target.closest('.branch-node'))return;
+    isPanning=true;
+    startX=e.touches[0].clientX;
+    startY=e.touches[0].clientY;
+    startPanX=panX;
+    startPanY=panY;
+  } else if(e.touches.length===2){
+    isPanning=false;
+    const dx=e.touches[0].clientX-e.touches[1].clientX;
+    const dy=e.touches[0].clientY-e.touches[1].clientY;
+    lastTouchDist=Math.sqrt(dx*dx+dy*dy);
+  }
+},{passive:true});
+
+wrap.addEventListener('touchmove',e=>{
+  if(e.touches.length===1&&isPanning){
+    panX=startPanX+(e.touches[0].clientX-startX);
+    panY=startPanY+(e.touches[0].clientY-startY);
+    updateTransform();
+    e.preventDefault();
+  } else if(e.touches.length===2){
+    const dx=e.touches[0].clientX-e.touches[1].clientX;
+    const dy=e.touches[0].clientY-e.touches[1].clientY;
+    const dist=Math.sqrt(dx*dx+dy*dy);
+    if(lastTouchDist){
+      const factor=dist/lastTouchDist;
+      scale=Math.max(0.4,Math.min(3,scale*factor));
+      updateTransform();
+    }
+    lastTouchDist=dist;
+    e.preventDefault();
+  }
+},{passive:false});
+
+wrap.addEventListener('touchend',()=>{isPanning=false;lastTouchDist=0});
+
+// Search
+function searchNodes(){
+  const q=document.getElementById('search').value.toLowerCase().trim();
+  document.querySelectorAll('.leaf-node').forEach(n=>{
+    const id=n.getAttribute('data-id');
+    const d=DATA.find(x=>x.id===id);
+    if(!q){n.style.opacity='1';return}
+    const hay=(d.title+d.short+d.terms.map(t=>t.name+t.def).join(' ')+d.interviewer+d.answer+d.myNum).toLowerCase();
+    n.style.opacity=hay.includes(q)?'1':'0.15';
+  });
+  document.querySelectorAll('.branch-node').forEach(n=>{
+    const cat=n.getAttribute('data-cat');
+    if(!q){n.style.opacity='1';return}
+    const hasMatch=DATA.filter(d=>d.cat===cat).some(d=>{
+      const hay=(d.title+d.short+d.terms.map(t=>t.name+t.def).join(' ')+d.interviewer+d.answer+d.myNum).toLowerCase();
+      return hay.includes(q);
+    });
+    n.style.opacity=hasMatch?'1':'0.3';
+  });
+}
+
+function filterByCategory(cat){
+  document.querySelectorAll('.leaf-node').forEach(n=>{
+    const id=n.getAttribute('data-id');
+    const d=DATA.find(x=>x.id===id);
+    n.style.opacity=d.cat===cat?'1':'0.2';
+  });
+  document.querySelectorAll('.branch-node').forEach(n=>{
+    n.style.opacity=n.getAttribute('data-cat')===cat?'1':'0.4';
+  });
+}
+
+// Modal
+function openModal(id){
+  const d=DATA.find(x=>x.id===id);
+  if(!d)return;
+  document.getElementById('modal-body').innerHTML=`
+    <div class="modal-title">${d.title}</div>
+    <div class="modal-sub">${d.short}</div>
+    <div class="section-label">Definiciones</div>
+    ${d.terms.map(t=>`
+      <div class="term-block">
+        <div class="term-block-name">${t.name}</div>
+        <div class="definition">${t.def}</div>
+        ${t.ex?`<div class="info-box box-blue" style="margin-top:6px"><i class="ti ti-bulb"></i> ${t.ex}</div>`:''}
+      </div>`).join('')}
+    <div class="section-label">Qué espera el entrevistador</div>
+    <div class="info-box box-green"><i class="ti ti-user-check"></i> ${d.interviewer}</div>
+    <div class="section-label">Respuesta modelo (90 seg)</div>
+    <div class="info-box box-purple"><i class="ti ti-message"></i> ${d.answer}</div>
+    <div class="section-label">Tu contexto real</div>
+    <div class="info-box box-amber"><i class="ti ti-star"></i> ${d.myNum}</div>
+  `;
+  document.getElementById('overlay').classList.add('show');
+  document.body.style.overflow='hidden';
+}
+
+function closeModal(){
+  document.getElementById('overlay').classList.remove('show');
+  document.body.style.overflow='';
+}
+
+function closeOutside(e){
+  if(e.target===document.getElementById('overlay'))closeModal();
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')closeModal();
+  if(e.key==='+'||e.key==='=')zoom(1.2);
+  if(e.key==='-')zoom(0.8);
+  if(e.key==='0')resetView();
+});
+
+// Init
+buildMindmap();
+</script>
+</body>
+</html>

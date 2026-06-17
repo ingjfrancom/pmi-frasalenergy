@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PMI Interview Guide — Joel Franco</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#ffffff;--bg2:#f5f5f4;--bg3:#efefed;
+  --text:#1a1a18;--text2:#555552;--text3:#888780;
+  --border:rgba(0,0,0,0.12);--border2:rgba(0,0,0,0.22);
+  --radius:8px;--radius-lg:12px;
+  --blue-bg:#E6F1FB;--blue-text:#0C447C;
+  --green-bg:#E1F5EE;--green-text:#085041;
+  --amber-bg:#FAEEDA;--amber-text:#633806;
+  --purple-bg:#EEEDFE;--purple-text:#3C3489;
+  --red-bg:#FCEBEB;--red-text:#791F1F;
+  --teal-bg:#E1F5EE;--teal-text:#04342C;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1c1c1a;--bg2:#252523;--bg3:#2e2e2b;
+    --text:#f0efe8;--text2:#a8a7a0;--text3:#6b6b65;
+    --border:rgba(255,255,255,0.1);--border2:rgba(255,255,255,0.2);
+    --blue-bg:#042C53;--blue-text:#B5D4F4;
+    --green-bg:#04342C;--green-text:#9FE1CB;
+    --amber-bg:#412402;--amber-text:#FAC775;
+    --purple-bg:#26215C;--purple-text:#CECBF6;
+    --red-bg:#501313;--red-text:#F7C1C1;
+    --teal-bg:#04342C;--teal-text:#9FE1CB;
+  }
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+header{padding:1.5rem 1rem 1rem;border-bottom:0.5px solid var(--border);display:flex;align-items:center;gap:12px;position:sticky;top:0;background:var(--bg);z-index:50}
+header h1{font-size:16px;font-weight:500;color:var(--text)}
+header span{font-size:13px;color:var(--text2)}
+.badge{font-size:11px;padding:3px 10px;border-radius:99px;font-weight:500}
+.container{max-width:900px;margin:0 auto;padding:1rem}
+.search-bar{margin:1rem 0;position:relative}
+.search-bar input{width:100%;padding:10px 14px 10px 38px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--bg);color:var(--text);font-size:14px;outline:none}
+.search-bar input:focus{border-color:#378ADD}
+.search-bar i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:16px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem;padding-bottom:0.5rem;border-bottom:0.5px solid var(--border)}
+.tab{padding:6px 14px;border:0.5px solid var(--border2);border-radius:99px;background:var(--bg);color:var(--text2);font-size:13px;cursor:pointer;transition:all 0.15s}
+.tab.active,.tab:hover{background:var(--bg2);color:var(--text);border-color:var(--border2)}
+.tab.active{font-weight:500;border-color:#378ADD;color:#185FA5}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:1rem;cursor:pointer;transition:border-color 0.15s,box-shadow 0.15s}
+.card:hover{border-color:var(--border2);box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+.card-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.card-icon{width:32px;height:32px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.card-title{font-size:14px;font-weight:500;color:var(--text);flex:1}
+.card-tag{font-size:11px;padding:2px 8px;border-radius:99px;flex-shrink:0;font-weight:500}
+.card-short{font-size:13px;color:var(--text2);line-height:1.5;margin-bottom:8px}
+.term-row{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-bottom:0.5px solid var(--border);gap:8px}
+.term-row:last-child{border-bottom:none}
+.term-name{font-size:12px;font-weight:500;color:var(--text)}
+.term-short{font-size:12px;color:var(--text3);text-align:right;max-width:150px}
+/* Modal */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:flex;align-items:flex-start;justify-content:center;padding:1rem;z-index:200;overflow-y:auto}
+.overlay.hidden{display:none}
+.modal{background:var(--bg);border-radius:var(--radius-lg);border:0.5px solid var(--border);padding:1.5rem;max-width:640px;width:100%;position:relative;margin:auto}
+.modal-close{position:absolute;top:1rem;right:1rem;background:none;border:0.5px solid var(--border2);border-radius:var(--radius);padding:4px 10px;cursor:pointer;font-size:13px;color:var(--text2)}
+.modal-close:hover{background:var(--bg2)}
+.modal-title{font-size:20px;font-weight:500;color:var(--text);margin-bottom:4px}
+.modal-sub{font-size:13px;color:var(--text2);margin-bottom:1.25rem}
+.section-label{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:0.06em;color:var(--text3);margin:1.25rem 0 6px}
+.definition{font-size:14px;color:var(--text);line-height:1.6}
+.info-box{border-radius:0 var(--radius) var(--radius) 0;padding:10px 14px;font-size:13px;line-height:1.6;margin:6px 0}
+.box-blue{background:var(--blue-bg);border-left:3px solid #378ADD;color:var(--blue-text)}
+.box-green{background:var(--green-bg);border-left:3px solid #1D9E75;color:var(--green-text)}
+.box-purple{background:var(--purple-bg);border-left:3px solid #7F77DD;color:var(--purple-text)}
+.box-amber{background:var(--amber-bg);border-left:3px solid #BA7517;color:var(--amber-text)}
+.term-block{margin-bottom:14px;padding-bottom:14px;border-bottom:0.5px solid var(--border)}
+.term-block:last-child{border-bottom:none}
+.term-block-name{font-size:13px;font-weight:500;color:var(--text);margin-bottom:4px}
+.practice-btn{display:inline-flex;align-items:center;gap:8px;margin-top:1.25rem;padding:10px 18px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--bg);color:var(--text);font-size:13px;cursor:pointer;text-decoration:none;transition:background 0.15s}
+.practice-btn:hover{background:var(--bg2)}
+.no-results{text-align:center;padding:3rem 1rem;color:var(--text2);font-size:14px}
+.hidden{display:none!important}
+@media(max-width:480px){
+  .grid{grid-template-columns:1fr}
+  .modal{padding:1.25rem 1rem}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>PMI — Ingeniero de Activos</h1>
+    <span>Guía de entrevista · Joel Franco Muñoz</span>
+  </div>
+</header>
+
+<div class="container">
+  <div class="search-bar">
+    <i class="ti ti-search"></i>
+    <input type="text" id="search" placeholder="Buscar término, concepto o tip..." oninput="filterAll()">
+  </div>
+  <div class="tabs" id="tabs">
+    <button class="tab active" onclick="setTab('all',this)">Todo</button>
+    <button class="tab" onclick="setTab('sap',this)">SAP</button>
+    <button class="tab" onclick="setTab('kpi',this)">KPIs</button>
+    <button class="tab" onclick="setTab('metodologia',this)">Metodologías</button>
+    <button class="tab" onclick="setTab('soft',this)">Soft skills</button>
+    <button class="tab" onclick="setTab('numeros',this)">Mis números</button>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="no-results hidden" id="no-results">Sin resultados para esa búsqueda.</div>
+</div>
+
+<div class="overlay hidden" id="overlay" onclick="closeOutside(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModal()"><i class="ti ti-x"></i> Cerrar</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+const DATA = [
+  {id:"sap-pm",cat:"sap",icon:"ti-settings",color:"#E6F1FB",iconColor:"#185FA5",title:"SAP PM",tag:"SAP",tagBg:"#E6F1FB",tagColor:"#0C447C",
+  short:"Plant Maintenance — planes preventivos, órdenes de trabajo, historial de equipos",
+  terms:[
+    {name:"SAP PM",def:"Módulo Plant Maintenance. Gestiona todo el ciclo de mantenimiento: órdenes de trabajo, planes preventivos, historial de equipos.",ex:"Plan preventivo 'cambiar aceite cada 500 horas' → SAP genera la orden automáticamente."},
+    {name:"Órdenes de trabajo",def:"Cada intervención se registra como una orden (preventiva o correctiva) con costo, tiempo y técnico asignado.",ex:""},
+    {name:"Planes de mantenimiento",def:"Calendario automático en SAP PM: tareas recurrentes por tiempo, horas de uso o eventos.",ex:""}
+  ],
+  interviewer:"Preguntarán: '¿Qué módulos de SAP usaste?' — responde: PM para planes y órdenes de trabajo, MM para refacciones y stock.",
+  answer:"'En PM diseñamos los planes preventivos y trazamos cada reparación. Mis planes preventivos elevaron el cumplimiento al 91%.'",
+  myNum:"91% cumplimiento de mantenimiento planeado. Migración Intelisis → SAP Business One. Módulos PM + MM."},
+
+  {id:"sap-mm",cat:"sap",icon:"ti-package",color:"#E1F5EE",iconColor:"#0F6E56",title:"SAP MM",tag:"SAP",tagBg:"#E6F1FB",tagColor:"#0C447C",
+  short:"Materials Management — inventario de refacciones, min/máx, compras automáticas",
+  terms:[
+    {name:"SAP MM",def:"Módulo Materials Management. Controla inventario de refacciones, catálogos, compras automáticas y consumo por equipo.",ex:""},
+    {name:"Min/máx de refacciones",def:"Nivel mínimo: si el stock baja de X, genera orden de compra automática. Nivel máximo: límite de compra para no sobreacumular.",ex:"Rodamientos mín=5, máx=15. Si tienes 4 → compra automática hasta 15."},
+    {name:"Catálogo de materiales",def:"Base de datos en SAP de todas las refacciones con código, descripción y proveedor.",ex:""}
+  ],
+  interviewer:"Pueden preguntar: '¿Cómo controlabas el inventario de refacciones?' — menciona min/max, consumo vs. presupuesto, y cómo evitabas paros por falta de repuestos.",
+  answer:"'En MM configuramos min/max para evitar paros por falta de refacciones, alineado al presupuesto aprobado. Resultado: ~30% ahorro en correctivo.'",
+  myNum:"~30% ahorro en gasto de mantenimiento correctivo. Establecí niveles mín/máx para refacciones críticas de la flota."},
+
+  {id:"cmms",cat:"sap",icon:"ti-database",color:"#FAEEDA",iconColor:"#633806",title:"CMMS",tag:"Sistemas",tagBg:"#FAEEDA",tagColor:"#633806",
+  short:"Sistema computarizado de gestión de mantenimiento — SAP PM es un CMMS",
+  terms:[
+    {name:"CMMS",def:"Computerized Maintenance Management System. Software que centraliza toda la información de mantenimiento. SAP PM es un CMMS.",ex:"En Aro Asfaltos: diseñaste un CMMS con trazabilidad en base de datos antes de migrar a SAP."},
+    {name:"Trazabilidad",def:"Capacidad de rastrear historial completo: quién intervino, cuándo, qué se hizo, qué refacciones y cuánto costó.",ex:""}
+  ],
+  interviewer:"PMI valorará que implementaste un CMMS desde cero. Énfasis: antes no había control, tú lo diseñaste y mediste el impacto con KPIs.",
+  answer:"'Diseñé el CMMS con trazabilidad completa en ERP. Pasamos de 0% control formal a 91% de cumplimiento preventivo.'",
+  myNum:"Pasé de cero control a sistema con KPIs semanales. +41% disponibilidad de flota en Aro Asfaltos."},
+
+  {id:"mttr-mtbf",cat:"kpi",icon:"ti-chart-bar",color:"#EEEDFE",iconColor:"#534AB7",title:"MTTR / MTBF",tag:"KPI",tagBg:"#EEEDFE",tagColor:"#3C3489",
+  short:"Tiempo promedio de reparación (MTTR) y entre fallas (MTBF)",
+  terms:[
+    {name:"MTTR",def:"Mean Time To Repair. Tiempo promedio que tarda en repararse un equipo desde que falla hasta que vuelve a operar. Meta: reducirlo.",ex:"3 reparaciones: 2h, 4h, 6h → MTTR = 4 horas."},
+    {name:"MTBF",def:"Mean Time Between Failures. Tiempo promedio entre un fallo y el siguiente. Mide confiabilidad. Meta: aumentarlo.",ex:"Equipo falla cada 3 semanas → MTBF = 21 días."},
+    {name:"Relación",def:"Buen preventivo → aumenta MTBF (falla menos) y reduce MTTR (recuperación más rápida).",ex:""}
+  ],
+  interviewer:"PMI espera que manejes estos KPIs. Preguntarán: '¿Cómo medías el desempeño de tu plan?' — nombra MTTR, MTBF y cómo los visualizabas.",
+  answer:"'Monitoreábamos MTTR y MTBF semana a semana en Power BI. El MTBF subió conforme el preventivo evitaba fallas recurrentes.'",
+  myNum:"KPIs semanales en Power BI alimentado desde Excel. Cortes cada 7 días. Presentados a dirección mensualmente."},
+
+  {id:"oee",cat:"kpi",icon:"ti-gauge",color:"#EAF3DE",iconColor:"#3B6D11",title:"OEE",tag:"KPI",tagBg:"#EAF3DE",tagColor:"#27500A",
+  short:"Efectividad general del equipo = disponibilidad × rendimiento × calidad",
+  terms:[
+    {name:"OEE",def:"Overall Equipment Effectiveness. Mide qué tan bien opera un equipo: disponibilidad × rendimiento × calidad. Meta en manufactura: >85%.",ex:""},
+    {name:"Disponibilidad",def:"% del tiempo que el equipo operó vs. tiempo disponible programado.",ex:"Si debía operar 10h pero paró 2h → disponibilidad = 80%."},
+    {name:"Rendimiento",def:"Velocidad real de producción vs. velocidad teórica máxima.",ex:""},
+    {name:"Calidad",def:"Piezas buenas vs. total producido.",ex:""}
+  ],
+  interviewer:"No usaste OEE en Aro Asfaltos (es flota, no manufactura). Si preguntan: 'Usé disponibilidad como KPI principal; OEE lo conozco y lo aplicaría aquí en línea de producción.'",
+  answer:"'Mi foco fue disponibilidad de flota. En PMI aplicaría OEE completo (disponibilidad × rendimiento × calidad) en cada línea de producción.'",
+  myNum:"+41% en disponibilidad de flota. No OEE directo — menciona disponibilidad como tu métrica equivalente."},
+
+  {id:"downtime",cat:"kpi",icon:"ti-clock-off",color:"#FCEBEB",iconColor:"#A32D2D",title:"Equipment downtime",tag:"KPI",tagBg:"#FCEBEB",tagColor:"#791F1F",
+  short:"Tiempo muerto — planeado (aceptable) vs. no planeado (costoso)",
+  terms:[
+    {name:"Downtime no planeado",def:"Paro sorpresa. El más costoso. Objetivo: minimizar o eliminar con preventivo.",ex:"En Aro Asfaltos: el área de obra se quejaba constantemente → eso era downtime no planeado."},
+    {name:"Downtime planeado",def:"Paro programado para mantenimiento preventivo. Aceptable y controlado.",ex:""},
+    {name:"Costo por hora",def:"En manufactura PMI, cada hora de paro puede costar $50,000 MXN o más. Ese número justifica cualquier inversión preventiva.",ex:""}
+  ],
+  interviewer:"Ancla siempre tus decisiones de presupuesto en el costo del downtime no planeado. Es el argumento más poderoso en manufactura.",
+  answer:"'El costo de un paro no planeado supera con creces el costo del preventivo. Eso guía todas mis decisiones de priorización de presupuesto.'",
+  myNum:"Flota Aro Asfaltos: quejas constantes del área de obra. Pasé de reactivo 100% a preventivo programado → -41% en paros."},
+
+  {id:"rcm",cat:"metodologia",icon:"ti-search",color:"#FAECE7",iconColor:"#993C1D",title:"Análisis causa raíz",tag:"Metodología",tagBg:"#FAECE7",tagColor:"#712B13",
+  short:"Ishikawa, 5 Porqués, Pareto — encontrar el por qué real, no el síntoma",
+  terms:[
+    {name:"Diagrama de Ishikawa",def:"'Espina de pescado'. Categoriza causas posibles en 6Ms: Máquina, Mano de obra, Método, Material, Medio ambiente, Medición.",ex:""},
+    {name:"5 Porqués",def:"Preguntar '¿por qué?' 5 veces hasta llegar a la causa raíz.",ex:"Máquina falla → rodamiento roto → sin lubricación → no hay plan de lubricación → causa raíz."},
+    {name:"Análisis de Pareto",def:"80% de los problemas vienen del 20% de las causas. Identifica los fallos más frecuentes y atácalos primero.",ex:""}
+  ],
+  interviewer:"La respuesta mala: 'lo arreglé'. La respuesta buena: 'usé 5 Porqués para identificar que el problema era operación, no el equipo, y generé capacitación.'",
+  answer:"'Ante fallo recurrente: reviso histórico → aplico 5 Porqués o Ishikawa → identifico causa raíz → genero CAPA.'",
+  myNum:"Distinguiste fallos de equipo vs. mala operación del operador. Mencionalo en entrevista como ejemplo real."},
+
+  {id:"fmea",cat:"metodologia",icon:"ti-alert-triangle",color:"#FAEEDA",iconColor:"#854F0B",title:"FMEA / AMEF",tag:"Metodología",tagBg:"#FAEEDA",tagColor:"#633806",
+  short:"Análisis de modos de falla — prevención antes que corrección",
+  terms:[
+    {name:"FMEA",def:"Failure Mode and Effects Analysis. ¿Qué puede fallar? ¿Cuál es el impacto? ¿Cómo lo prevenimos?",ex:""},
+    {name:"RPN",def:"Risk Priority Number = Severidad × Ocurrencia × Detección. Prioriza qué fallos atacar primero.",ex:"RPN alto = alta severidad + alta ocurrencia + difícil de detectar = primer candidato a preventivo."},
+    {name:"Aplicación",def:"FMEA en equipos críticos → alimenta el plan de mantenimiento preventivo en SAP PM.",ex:""}
+  ],
+  interviewer:"Si preguntan '¿Cómo decides qué equipos incluir en el preventivo?' — menciona FMEA para priorizar por criticidad e impacto en producción.",
+  answer:"'Realizamos AMEF en equipos críticos para identificar modos de falla de alto impacto y convertirlos en tareas preventivas en SAP PM.'",
+  myNum:"AMEF aplicado en taller Aro Asfaltos para priorizar qué máquinas tienen mayor riesgo de paro en obra."},
+
+  {id:"capa",cat:"metodologia",icon:"ti-refresh",color:"#E1F5EE",iconColor:"#085041",title:"CAPA",tag:"Metodología",tagBg:"#E1F5EE",tagColor:"#04342C",
+  short:"Correctivo (arregla ahora) + Preventivo (evita que vuelva)",
+  terms:[
+    {name:"Correctivo",def:"Reparar el problema inmediato. Regresa el equipo a operación.",ex:""},
+    {name:"Preventivo",def:"Cambiar algo para que no vuelva a ocurrir: plan, procedimiento, capacitación, rediseño.",ex:""},
+    {name:"Documentación",def:"Toda CAPA documentada: qué pasó, qué se hizo, responsable y fecha de cierre.",ex:"Ransomware → correctivo: recuperar datos. Preventivo: sistema de respaldo + ciberseguridad → presupuesto aprobado."}
+  ],
+  interviewer:"PMI quiere ver que no solo 'arreglas' — cierras el ciclo con CAPA formal. Tu historia del ransomware es el mejor ejemplo de esto.",
+  answer:"'Cada fallo lo cerramos con CAPA documentado: acción inmediata + cambio permanente para evitar recurrencia.'",
+  myNum:"Turbo Control: CAPA formal en turbomaquinaria. Aro Asfaltos: CAPA post-ransomware que convenció al dueño con ROI."},
+
+  {id:"lean5s",cat:"metodologia",icon:"ti-layout-grid",color:"#EEEDFE",iconColor:"#3C3489",title:"Lean Six Sigma / 5S",tag:"Metodología",tagBg:"#EEEDFE",tagColor:"#26215C",
+  short:"Eliminar desperdicio y variabilidad. 5S = organización base del taller.",
+  terms:[
+    {name:"Lean",def:"Eliminar desperdicios. Un paro no planeado es desperdicio puro: tiempo perdido, producción perdida, costo extra.",ex:""},
+    {name:"Six Sigma",def:"Reducir variabilidad. Tiempos de reparación inconsistentes = variabilidad = costo impredecible.",ex:""},
+    {name:"5S",def:"Sort (seleccionar), Set (ordenar), Shine (limpiar), Standardize (estandarizar), Sustain (sostener).",ex:""},
+    {name:"Kaizen",def:"Mejora continua incremental. Es la cultura que PMI busca en este rol.",ex:""}
+  ],
+  interviewer:"Menciona Lean Six Sigma como marco de pensamiento, no solo como curso. '¿Cómo identificas oportunidades?' → 'Busco desperdicio: tiempo muerto, retrabajos, variabilidad en reparaciones.'",
+  answer:"'Apliqué Lean para eliminar paros no planeados y Six Sigma para estandarizar tiempos de reparación. 5S en taller como base cultural.'",
+  myNum:"Lean Six Sigma → ~30% ahorro en correctivo en Aro Asfaltos. 5S implementado en Lumbra."},
+
+  {id:"fat-sat",cat:"metodologia",icon:"ti-clipboard-check",color:"#EAF3DE",iconColor:"#27500A",title:"FAT / SAT",tag:"Comisionamiento",tagBg:"#EAF3DE",tagColor:"#173404",
+  short:"Pruebas de aceptación de equipo — en fábrica (FAT) y en sitio (SAT)",
+  terms:[
+    {name:"FAT",def:"Factory Acceptance Test. Pruebas en la fábrica del fabricante antes de enviar el equipo. Validas que cumple especificaciones.",ex:""},
+    {name:"SAT",def:"Site Acceptance Test. Pruebas en tu planta cuando llega el equipo. Validas que funciona en tu entorno real.",ex:""},
+    {name:"Protocolos",def:"Documentos: qué se prueba, criterios de aprobación/rechazo, quién firma y fecha. Sin protocolo, no hay trazabilidad.",ex:""}
+  ],
+  interviewer:"Si preguntan integración de equipo nuevo — menciona FAT/SAT. Demuestra que sabes que un equipo nuevo debe validarse antes de entrar a producción.",
+  answer:"'En GD Installazioni estandaricé protocolos FAT/SAT para validar equipos antes de entregarlos operativos. Aplicaría lo mismo en PMI.'",
+  myNum:"GD Installazioni (may–oct 2023): estandarizaste FAT/SAT y control de cambios en comisionamiento."},
+
+  {id:"soft-conflicto",cat:"soft",icon:"ti-users",color:"#EEEDFE",iconColor:"#534AB7",title:"Manejo de conflicto",tag:"Soft skill",tagBg:"#EEEDFE",tagColor:"#3C3489",
+  short:"Datos > opiniones. Convencer con ROI, no con autoridad.",
+  terms:[
+    {name:"Tu historia estrella",def:"Ransomware en Aro Asfaltos: solicitaste presupuesto → negado → cayó el ataque → solicitaste de nuevo → negado → mostraste el costo real del incidente vs. el costo de prevención → presupuesto aprobado + extra.",ex:""},
+    {name:"El patrón",def:"1) Identifica el problema. 2) Cuantifica el costo de NO actuar. 3) Propón solución con costo menor. 4) Escala con datos, no con emociones.",ex:""}
+  ],
+  interviewer:"PMI valoró 3 cosas de tu respuesta: adaptabilidad, no confrontacional, influir con ROI. Exactamente lo que buscan en ingeniería en multinacional.",
+  answer:"'Cuando un superior dice no, cuantifico el riesgo de no actuar y presento alternativas con menor costo. Los datos convencen mejor que la insistencia.'",
+  myNum:"Costo recuperación post-ransomware > costo prevención propuesta. Aprobaron presupuesto + extra. Tu caso estrella para behavioral questions."},
+
+  {id:"soft-primer-dia",cat:"soft",icon:"ti-flag",color:"#E1F5EE",iconColor:"#0F6E56",title:"Primeros 30 días en PMI",tag:"Soft skill",tagBg:"#E1F5EE",tagColor:"#04342C",
+  short:"Personas primero → datos → propuesta. No al revés.",
+  terms:[
+    {name:"Semana 1",def:"Reunirte con supervisor de taller y encargado de operaciones. Preguntar: ¿qué equipo duele más? ¿Cuál falla más seguido?",ex:"La gente que opera sabe la respuesta. Ellos son tu mejor diagnóstico inicial."},
+    {name:"Semanas 2–3",def:"Solicitar histórico de paros del equipo identificado. Analizar patrones. Calcular MTBF actual.",ex:""},
+    {name:"Días 30–60",def:"Propuesta concreta con KPIs, plan preventivo y costo estimado. No proponer sin datos.",ex:""}
+  ],
+  interviewer:"Tu respuesta fue la mejor de la entrevista: 'primero hablo con quien opera'. Añade el paso de datos históricos para completar el ciclo.",
+  answer:"'Semana 1: hablo con supervisor de taller para identificar el dolor más urgente. Semana 2: solicito histórico. Día 30: propuesta con KPIs y plan de acción.'",
+  myNum:"Este fue tu mejor momento. Secuencia a memorizar: personas → datos → propuesta."},
+
+  {id:"soft-sap-nivel",cat:"soft",icon:"ti-award",color:"#FAEEDA",iconColor:"#854F0B",title:"Nivel SAP — cómo defenderlo",tag:"Soft skill",tagBg:"#FAEEDA",tagColor:"#633806",
+  short:"Honesto e intermedio. Coordiné más que ejecuté, pero fui capacitado.",
+  terms:[
+    {name:"Tu nivel real",def:"Lideraste migración Intelisis → SAP Business One. Blueprint, validación de flujos, capacitación de usuarios. Módulos PM y MM. Usuario intermedio.",ex:""},
+    {name:"Qué no dominas",def:"Configuración avanzada de módulos. Transacciones complejas que requieren consultor SAP.",ex:""},
+    {name:"Cómo manejarlo",def:"Si preguntan algo que no sabes: 'No lo trabajé directamente, pero sé documentarme rápido y ya tengo la base de la migración.'",ex:""}
+  ],
+  interviewer:"Honestidad en SAP suma puntos. PMI sabe la diferencia entre consultor SAP y usuario/implementador. Tú eres implementador con conocimiento funcional.",
+  answer:"'Nivel intermedio: lideré la migración y me capacité con expertos para dar soporte interno. PM y MM. Hay funcionalidades avanzadas que tengo por aprender, y lo reconozco.'",
+  myNum:"Migración Intelisis → SAP Business One. Blueprint, validación de flujos, capacitación. Resultado: mejor trazabilidad de activos y refacciones."},
+
+  {id:"numeros",cat:"numeros",icon:"ti-chart-line",color:"#FCEBEB",iconColor:"#A32D2D",title:"Mis números clave",tag:"Impacto",tagBg:"#FCEBEB",tagColor:"#791F1F",
+  short:"Datos que debes memorizar para la entrevista — sin dudar",
+  terms:[
+    {name:"+41%",def:"Mejora en cumplimiento general de mantenimiento en Aro Asfaltos después del CMMS.",ex:""},
+    {name:"91%",def:"Cumplimiento de mantenimiento planeado alcanzado en taller.",ex:""},
+    {name:"~30%",def:"Ahorro en gasto de mantenimiento correctivo con Lean Six Sigma.",ex:""},
+    {name:"Excel → Power BI",def:"Stack de KPIs: base de datos en Excel, dashboards en Power BI, cortes semanales.",ex:""},
+    {name:"0 → CMMS",def:"Pasaste de cero control formal a sistema con trazabilidad completa.",ex:""}
+  ],
+  interviewer:"PMI va a pedir números. Si no los recuerdas en el momento, pierdes credibilidad. Memoriza estos 5 datos antes de entrar.",
+  answer:"'41% de mejora en cumplimiento general, llegando a 91% en taller. Ahorro del 30% en correctivo. Todo visible en dashboards semanales de Power BI.'",
+  myNum:"Estos son TUS números. Prepárate para defenderlos: cuál era el baseline, qué hiciste, cómo lo mediste."},
+
+  {id:"presupuesto",cat:"numeros",icon:"ti-coin",color:"#EAF3DE",iconColor:"#27500A",title:"Priorización de presupuesto",tag:"Decisión",tagBg:"#EAF3DE",tagColor:"#173404",
+  short:"Preventivo crítico > IoT predictivo > spare parts",
+  terms:[
+    {name:"Marco de decisión",def:"Sin datos concretos, no puedo priorizar bien. Con datos: preventivo crítico primero (sin él nada funciona), luego IoT si el ROI está validado, luego spare parts.",ex:""},
+    {name:"ROI de IoT",def:"Si IoT promete 20% de ahorro y el costo es X, ¿el ahorro anual supera la inversión en 12–18 meses? Si sí, vale.",ex:""},
+    {name:"Validar resultados",def:"IoT solo da 8% de ahorro en vez del 20%: diagnostica instalación → calibración → cálculo. Ajusta y comunica con datos.",ex:""}
+  ],
+  interviewer:"PMI espera que pidas datos antes de decidir. Tu respuesta 'sin datos no puedo priorizar bien' fue correcta y madura.",
+  answer:"'Primero datos: historial de paros, costo por hora, criticidad. Con eso: preventivo crítico, luego IoT si el ROI es verificable, luego spare parts.'",
+  myNum:"Tu respaldo: -30% en correctivo con Lean. Priorizaste preventivo en Aro Asfaltos. Eso valida tu criterio de decisión."}
+];
+
+let currentTab='all', searchVal='';
+
+function setTab(tab,el){
+  currentTab=tab;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+function filterAll(){
+  searchVal=document.getElementById('search').value.toLowerCase();
+  render();
+}
+
+function render(){
+  const grid=document.getElementById('grid');
+  const noRes=document.getElementById('no-results');
+  let filtered=DATA.filter(d=>{
+    const catMatch=currentTab==='all'||d.cat===currentTab;
+    if(!catMatch)return false;
+    if(!searchVal)return true;
+    const hay=(d.title+d.short+d.terms.map(t=>t.name+t.def+t.ex).join(' ')+d.interviewer+d.answer+d.myNum).toLowerCase();
+    return hay.includes(searchVal);
+  });
+  if(filtered.length===0){grid.innerHTML='';noRes.classList.remove('hidden');return;}
+  noRes.classList.add('hidden');
+  grid.innerHTML=filtered.map(d=>`
+    <div class="card" onclick="openModal('${d.id}')">
+      <div class="card-header">
+        <div class="card-icon" style="background:${d.color}"><i class="ti ${d.icon}" style="color:${d.iconColor}"></i></div>
+        <span class="card-title">${d.title}</span>
+        <span class="card-tag badge" style="background:${d.tagBg};color:${d.tagColor}">${d.tag}</span>
+      </div>
+      <div class="card-short">${d.short}</div>
+      ${d.terms.slice(0,2).map(t=>`
+        <div class="term-row">
+          <span class="term-name">${t.name}</span>
+          <span class="term-short">${t.def.slice(0,55)}${t.def.length>55?'…':''}</span>
+        </div>`).join('')}
+    </div>`).join('');
+}
+
+function openModal(id){
+  const d=DATA.find(x=>x.id===id);
+  if(!d)return;
+  document.getElementById('modal-body').innerHTML=`
+    <div class="modal-title">${d.title}</div>
+    <div class="modal-sub">${d.short}</div>
+    <div class="section-label">Definiciones</div>
+    ${d.terms.map(t=>`
+      <div class="term-block">
+        <div class="term-block-name">${t.name}</div>
+        <div class="definition">${t.def}</div>
+        ${t.ex?`<div class="info-box box-blue" style="margin-top:6px"><i class="ti ti-bulb"></i> ${t.ex}</div>`:''}
+      </div>`).join('')}
+    <div class="section-label">Qué espera el entrevistador</div>
+    <div class="info-box box-green"><i class="ti ti-user-check"></i> ${d.interviewer}</div>
+    <div class="section-label">Respuesta modelo (90 seg)</div>
+    <div class="info-box box-purple"><i class="ti ti-message"></i> ${d.answer}</div>
+    <div class="section-label">Tu contexto real</div>
+    <div class="info-box box-amber"><i class="ti ti-star"></i> ${d.myNum}</div>
+  `;
+  document.getElementById('overlay').classList.remove('hidden');
+  document.body.style.overflow='hidden';
+}
+
+function closeModal(){
+  document.getElementById('overlay').classList.add('hidden');
+  document.body.style.overflow='';
+}
+
+function closeOutside(e){
+  if(e.target===document.getElementById('overlay'))closeModal();
+}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+render();
+</script>
+</body>
+</html>

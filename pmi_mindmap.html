@@ -3,652 +3,1073 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PMI Mindmap — Joel Franco</title>
+<title>PMI Mindmap 3D — Joel Franco</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{
-  --bg:#fafaf8;--bg2:#f0efeb;--text:#1a1a18;--text2:#555552;--text3:#888780;
-  --border:rgba(0,0,0,0.12);--border2:rgba(0,0,0,0.25);
-  --radius:8px;--radius-lg:12px;
-  --c-sap:#185FA5;--c-sap-bg:#E6F1FB;
-  --c-kpi:#534AB7;--c-kpi-bg:#EEEDFE;
-  --c-meto:#993C1D;--c-meto-bg:#FAECE7;
-  --c-soft:#0F6E56;--c-soft-bg:#E1F5EE;
-  --c-num:#A32D2D;--c-num-bg:#FCEBEB;
-  --c-center:#1a1a18;
+  --bg:#0d0d12;--bg2:#15151f;--bg3:#1e1e2a;
+  --text:#f0efe8;--text2:#9a9a94;--text3:#5c5c58;
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.18);
+  --radius:8px;--radius-lg:14px;
+  --blur:blur(20px) saturate(180%);
 }
-@media(prefers-color-scheme:dark){
+@media(prefers-color-scheme:light){
   :root{
-    --bg:#1a1a18;--bg2:#252523;--text:#f0efe8;--text2:#a8a7a0;--text3:#6b6b65;
-    --border:rgba(255,255,255,0.12);--border2:rgba(255,255,255,0.25);
-    --c-sap:#85B7EB;--c-sap-bg:#042C53;
-    --c-kpi:#AFA9EC;--c-kpi-bg:#26215C;
-    --c-meto:#F0997B;--c-meto-bg:#4A1B0C;
-    --c-soft:#5DCAA5;--c-soft-bg:#04342C;
-    --c-num:#F09595;--c-num-bg:#501313;
-    --c-center:#f0efe8;
+    --bg:#f4f4f0;--bg2:#ebebе5;--bg3:#e2e2dc;
+    --text:#1a1a18;--text2:#555552;--text3:#888780;
+    --border:rgba(0,0,0,0.08);--border2:rgba(0,0,0,0.18);
   }
 }
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow:hidden}
-.topbar{position:fixed;top:0;left:0;right:0;padding:12px 16px;background:var(--bg);border-bottom:0.5px solid var(--border);z-index:100;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.topbar h1{font-size:14px;font-weight:500}
-.topbar h1 span{color:var(--text3);font-weight:400;margin-left:8px}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);height:100vh;overflow:hidden}
+
+/* ── Topbar ── */
+.topbar{
+  position:fixed;top:0;left:0;right:0;height:52px;padding:0 16px;
+  background:rgba(13,13,18,0.85);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+  border-bottom:0.5px solid var(--border);z-index:100;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+@media(prefers-color-scheme:light){
+  .topbar{background:rgba(244,244,240,0.85)}
+}
+.topbar-title{font-size:13.5px;font-weight:500;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.topbar-title span{color:var(--text3);font-weight:400}
+.badge-new{font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;background:#6366f1;color:#fff;letter-spacing:0.05em}
 .controls{display:flex;gap:6px;align-items:center}
-.ctrl-btn{padding:6px 10px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--bg);color:var(--text);font-size:13px;cursor:pointer;display:flex;align-items:center;gap:5px}
-.ctrl-btn:hover{background:var(--bg2)}
-.ctrl-btn i{font-size:16px}
-.search-mini{position:fixed;top:60px;left:16px;right:16px;z-index:90}
-.search-mini input{width:100%;padding:8px 14px 8px 36px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--bg);color:var(--text);font-size:13px;outline:none}
-.search-mini i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:14px}
-.canvas-wrap{position:fixed;top:0;left:0;width:100vw;height:100vh;overflow:hidden;cursor:grab;touch-action:none}
-.canvas-wrap.dragging{cursor:grabbing}
-#mindmap{position:absolute;top:0;left:0;width:100%;height:100%}
-.legend{position:fixed;bottom:16px;left:16px;background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius);padding:8px 12px;font-size:11px;color:var(--text2);z-index:80;display:flex;flex-direction:column;gap:4px}
-.legend-row{display:flex;align-items:center;gap:6px}
-.legend-dot{width:10px;height:10px;border-radius:50%}
-.zoom-info{position:fixed;bottom:16px;right:16px;background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius);padding:6px 10px;font-size:11px;color:var(--text3);z-index:80}
-/* Modal */
-.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);display:none;align-items:flex-start;justify-content:center;padding:1rem;z-index:200;overflow-y:auto}
-.overlay.show{display:flex}
-.modal{background:var(--bg);border-radius:var(--radius-lg);border:0.5px solid var(--border);padding:1.5rem;max-width:640px;width:100%;position:relative;margin:auto;animation:slideUp 0.2s ease}
-@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
-.modal-close{position:absolute;top:1rem;right:1rem;background:none;border:0.5px solid var(--border2);border-radius:var(--radius);padding:4px 10px;cursor:pointer;font-size:13px;color:var(--text2)}
-.modal-title{font-size:20px;font-weight:500;color:var(--text);margin-bottom:4px;padding-right:60px}
-.modal-sub{font-size:13px;color:var(--text2);margin-bottom:1.25rem}
-.section-label{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:0.06em;color:var(--text3);margin:1.25rem 0 6px}
-.definition{font-size:14px;color:var(--text);line-height:1.6}
-.info-box{border-radius:0 var(--radius) var(--radius) 0;padding:10px 14px;font-size:13px;line-height:1.6;margin:6px 0}
-.box-blue{background:#E6F1FB;border-left:3px solid #378ADD;color:#0C447C}
-.box-green{background:#E1F5EE;border-left:3px solid #1D9E75;color:#085041}
-.box-purple{background:#EEEDFE;border-left:3px solid #7F77DD;color:#3C3489}
-.box-amber{background:#FAEEDA;border-left:3px solid #BA7517;color:#633806}
-@media(prefers-color-scheme:dark){
-  .box-blue{background:#042C53;color:#B5D4F4}
-  .box-green{background:#04342C;color:#9FE1CB}
-  .box-purple{background:#26215C;color:#CECBF6}
-  .box-amber{background:#412402;color:#FAC775}
+
+/* ── Toggle ── */
+.view-toggle{display:flex;background:var(--bg3);border:0.5px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.toggle-btn{padding:5px 13px;border:none;background:transparent;color:var(--text3);font-size:12px;cursor:pointer;display:flex;align-items:center;gap:5px;transition:all 0.15s;white-space:nowrap}
+.toggle-btn.active{background:var(--bg2);color:var(--text);font-weight:500}
+.toggle-btn i{font-size:14px}
+
+/* ── Ctrl buttons ── */
+.ctrl-btn{padding:5px 10px;border:0.5px solid var(--border2);border-radius:var(--radius);background:transparent;color:var(--text2);font-size:12px;cursor:pointer;display:flex;align-items:center;gap:4px;text-decoration:none;transition:all 0.15s}
+.ctrl-btn:hover{background:var(--bg3);color:var(--text)}
+.ctrl-btn i{font-size:15px}
+
+/* ── Search ── */
+.search-wrap{position:fixed;top:62px;left:50%;transform:translateX(-50%);width:min(400px,calc(100% - 32px));z-index:90}
+.search-wrap input{width:100%;padding:8px 14px 8px 36px;border:0.5px solid var(--border2);border-radius:var(--radius);background:rgba(21,21,31,0.9);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);color:var(--text);font-size:13px;outline:none;transition:border-color 0.15s}
+@media(prefers-color-scheme:light){.search-wrap input{background:rgba(244,244,240,0.9)}}
+.search-wrap input:focus{border-color:rgba(99,102,241,0.6)}
+.search-wrap .si{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:14px;pointer-events:none}
+
+/* ── 3D View ── */
+#view-3d{position:fixed;inset:0}
+#c3d{display:block;width:100%;height:100%;cursor:grab}
+#c3d.dragging{cursor:grabbing}
+#labels{position:fixed;inset:0;pointer-events:none;z-index:10}
+
+/* ── Node labels ── */
+.nlabel{position:absolute;pointer-events:all;cursor:pointer;transform:translate(-50%,-50%);transition:opacity 0.25s;user-select:none;will-change:left,top}
+
+.nlabel-center{
+  padding:11px 24px;border-radius:99px;font-size:14px;font-weight:700;letter-spacing:0.02em;
+  background:linear-gradient(135deg,#1e1e3a 0%,#2d1b69 100%);
+  color:#e0e0ff;border:1.5px solid rgba(150,120,255,0.5);
+  box-shadow:0 0 40px rgba(99,102,241,0.35),0 0 80px rgba(99,102,241,0.12),0 4px 20px rgba(0,0,0,0.4);
+  pointer-events:none;white-space:nowrap;
+}
+@media(prefers-color-scheme:light){
+  .nlabel-center{background:linear-gradient(135deg,#1a1a2e,#2d2060);color:#fff}
+}
+
+.nlabel-branch{
+  padding:6px 15px;border-radius:20px;font-size:12px;font-weight:600;letter-spacing:0.03em;
+  color:#fff;box-shadow:0 2px 14px rgba(0,0,0,0.35);white-space:nowrap;transition:transform 0.12s,box-shadow 0.12s;
+}
+.nlabel-branch:hover{transform:scale(1.06);box-shadow:0 4px 20px rgba(0,0,0,0.5)}
+
+.nlabel-leaf{
+  padding:5px 12px;border-radius:6px;font-size:11.5px;font-weight:500;
+  border:1.5px solid transparent;white-space:nowrap;
+  box-shadow:0 1px 8px rgba(0,0,0,0.2);
+  transition:transform 0.12s,box-shadow 0.12s;
+}
+.nlabel-leaf:hover{transform:scale(1.07);box-shadow:0 3px 16px rgba(0,0,0,0.3)}
+
+/* ── Cards view ── */
+#view-cards{position:fixed;inset:0;top:52px;overflow-y:auto;padding:14px 16px 32px;display:none;background:var(--bg)}
+.cat-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;padding-top:4px}
+.cat-tab{padding:5px 14px;border:0.5px solid var(--border2);border-radius:99px;background:transparent;color:var(--text2);font-size:12px;cursor:pointer;transition:all 0.15s;white-space:nowrap}
+.cat-tab.active,.cat-tab:hover{background:var(--bg2);color:var(--text);border-color:var(--border2)}
+.cat-tab.active{font-weight:600}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:11px}
+.card{
+  background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius-lg);
+  padding:1rem;cursor:pointer;transition:border-color 0.15s,box-shadow 0.15s,transform 0.15s;
+  border-top:3px solid transparent;
+}
+.card:hover{box-shadow:0 6px 24px rgba(0,0,0,0.2);transform:translateY(-2px)}
+.card-tag{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px}
+.card-title{font-size:14.5px;font-weight:600;margin-bottom:5px}
+.card-sub{font-size:12px;color:var(--text2);line-height:1.45}
+
+/* ── Legend ── */
+#legend{
+  position:fixed;bottom:56px;left:16px;
+  background:rgba(21,21,31,0.85);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+  border:0.5px solid var(--border);border-radius:var(--radius);
+  padding:10px 14px;z-index:80;display:flex;flex-direction:column;gap:5px;
+}
+@media(prefers-color-scheme:light){#legend{background:rgba(244,244,240,0.85)}}
+.legend-row{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--text2);cursor:pointer;transition:opacity 0.15s;padding:1px 0}
+.legend-row:hover{opacity:0.7}
+.legend-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+
+/* ── Hint ── */
+#hint{
+  position:fixed;bottom:16px;left:50%;transform:translateX(-50%);
+  background:rgba(21,21,31,0.8);backdrop-filter:var(--blur);
+  border:0.5px solid var(--border);border-radius:var(--radius);
+  padding:7px 16px;font-size:11px;color:var(--text3);z-index:80;white-space:nowrap;
+  animation:hintFade 8s forwards 3s;pointer-events:none;
+}
+@media(prefers-color-scheme:light){#hint{background:rgba(244,244,240,0.8)}}
+@keyframes hintFade{0%{opacity:1}80%{opacity:1}100%{opacity:0;visibility:hidden}}
+
+/* ── Zoom info ── */
+#zoom-info{
+  position:fixed;bottom:16px;right:16px;
+  background:rgba(21,21,31,0.8);backdrop-filter:var(--blur);
+  border:0.5px solid var(--border);border-radius:var(--radius);
+  padding:5px 10px;font-size:11px;color:var(--text3);z-index:80;
+}
+
+/* ── Detail panel ── */
+#detail-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.5);
+  z-index:200;opacity:0;pointer-events:none;transition:opacity 0.2s;
+}
+#detail-overlay.show{opacity:1;pointer-events:all}
+#detail-panel{
+  position:fixed;top:0;right:-490px;bottom:0;width:470px;
+  background:var(--bg2);border-left:0.5px solid var(--border);
+  overflow-y:auto;padding:1.5rem 1.5rem 3rem;
+  transition:right 0.3s cubic-bezier(0.4,0,0.2,1);z-index:201;
+}
+#detail-overlay.show #detail-panel{right:0}
+.detail-close{
+  position:sticky;top:0;float:right;margin-bottom:8px;
+  background:var(--bg3);border:0.5px solid var(--border2);
+  border-radius:var(--radius);padding:5px 12px;cursor:pointer;
+  font-size:12px;color:var(--text2);display:flex;align-items:center;gap:4px;
+  z-index:1;
+}
+.detail-close:hover{color:var(--text)}
+.d-cat{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px}
+.d-title{font-size:21px;font-weight:700;margin-bottom:5px;padding-right:80px;line-height:1.2}
+.d-sub{font-size:13px;color:var(--text2);margin-bottom:1.5rem;line-height:1.5}
+.sec-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text3);margin:1.25rem 0 7px}
+.def-text{font-size:13.5px;line-height:1.65}
+.info-box{border-radius:0 var(--radius) var(--radius) 0;padding:10px 14px;font-size:13px;line-height:1.6;margin:6px 0;display:flex;gap:8px;align-items:flex-start}
+.info-box i{margin-top:1px;flex-shrink:0;font-size:15px}
+.box-blue{background:#0e2d4d;border-left:3px solid #378ADD;color:#a8d0f5}
+.box-green{background:#072b1f;border-left:3px solid #1D9E75;color:#7dd6b5}
+.box-purple{background:#1a1650;border-left:3px solid #7F77DD;color:#bbb8f5}
+.box-amber{background:#2a1800;border-left:3px solid #BA7517;color:#f5c070}
+.box-red{background:#2a0e0e;border-left:3px solid #D85858;color:#f5a0a0}
+@media(prefers-color-scheme:light){
+  .box-blue{background:#E6F1FB;color:#0C447C}
+  .box-green{background:#E1F5EE;color:#085041}
+  .box-purple{background:#EEEDFE;color:#3C3489}
+  .box-amber{background:#FAEEDA;color:#633806}
+  .box-red{background:#FCEBEB;color:#791F1F}
 }
 .term-block{margin-bottom:14px;padding-bottom:14px;border-bottom:0.5px solid var(--border)}
-.term-block:last-child{border-bottom:none}
-.term-block-name{font-size:13px;font-weight:500;margin-bottom:4px}
-.hint{position:fixed;top:104px;left:50%;transform:translateX(-50%);background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius);padding:8px 14px;font-size:12px;color:var(--text2);z-index:70;animation:fadeOut 4s forwards 2s}
-@keyframes fadeOut{to{opacity:0;visibility:hidden}}
-@media(max-width:640px){
-  .topbar h1 span{display:none}
-  .legend{font-size:10px;padding:6px 10px}
-  .modal{padding:1.25rem}
+.term-block:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.term-name{font-size:13px;font-weight:600;margin-bottom:4px}
+
+/* ── View switch (bottom center) ── */
+.view-switch{
+  position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:150;
+  display:inline-flex;align-items:center;gap:7px;padding:9px 18px;
+  border:0.5px solid var(--border2);border-radius:99px;
+  background:rgba(21,21,31,0.85);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+  color:var(--text2);font-size:12px;font-weight:500;text-decoration:none;
+  box-shadow:0 4px 20px rgba(0,0,0,0.3);transition:all 0.15s;
+}
+@media(prefers-color-scheme:light){.view-switch{background:rgba(244,244,240,0.9)}}
+.view-switch:hover{color:var(--text);transform:translateX(-50%) translateY(-2px)}
+.view-switch i{font-size:16px}
+
+@media(max-width:600px){
+  .topbar-title span,.badge-new{display:none}
+  #detail-panel{width:100%;right:-100%}
+  #legend{display:none!important}
+  .ctrl-btn:not(.guide-btn){display:none}
 }
 </style>
 </head>
 <body>
 
-<style>
-.view-switch{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:150;display:inline-flex;align-items:center;gap:7px;padding:10px 18px;border:0.5px solid var(--border2);border-radius:99px;background:var(--bg);color:var(--text);font-size:13px;font-weight:500;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,0.18);transition:background 0.15s,transform 0.15s}
-.view-switch:hover{background:var(--bg2);transform:translateX(-50%) translateY(-2px)}
-.view-switch i{font-size:17px}
-</style>
-<a class="view-switch" href="pmi_entrevista.html"><i class="ti ti-list-details"></i> Ver Guía</a>
-
 <div class="topbar">
-  <h1>PMI Mindmap <span>· Ingeniero de Activos</span></h1>
+  <div class="topbar-title">
+    PMI Mindmap
+    <span>· Ingeniero de Activos</span>
+    <span class="badge-new">3D</span>
+  </div>
   <div class="controls">
-    <button class="ctrl-btn" onclick="zoom(1.25)" title="Zoom in"><i class="ti ti-zoom-in"></i></button>
-    <button class="ctrl-btn" onclick="zoom(0.8)" title="Zoom out"><i class="ti ti-zoom-out"></i></button>
-    <button class="ctrl-btn" onclick="resetView()" title="Reset"><i class="ti ti-focus-centered"></i></button>
+    <div class="view-toggle">
+      <button id="btn-3d" class="toggle-btn active" onclick="setView('3d')">
+        <i class="ti ti-atom-2"></i> 3D
+      </button>
+      <button id="btn-cards" class="toggle-btn" onclick="setView('cards')">
+        <i class="ti ti-layout-grid"></i> Tarjetas
+      </button>
+    </div>
+    <button class="ctrl-btn" id="btn-reset" onclick="resetCamera()" title="Centrar"><i class="ti ti-focus-centered"></i></button>
+    <a class="ctrl-btn guide-btn" href="pmi_entrevista.html" title="Guía de entrevista"><i class="ti ti-list-details"></i> Guía</a>
   </div>
 </div>
 
-<div class="search-mini">
-  <i class="ti ti-search"></i>
-  <input type="text" id="search" placeholder="Buscar nodo (ej: MTBF, ransomware, SAP)..." oninput="searchNodes()">
+<div class="search-wrap">
+  <i class="ti ti-search si"></i>
+  <input type="text" id="search" placeholder="Buscar: RCM, criticidad, IQOS, gap..." oninput="onSearch()">
 </div>
 
-<div class="hint" id="hint">Arrastra para mover · pellizca o rueda para zoom · clic en un nodo para detalle</div>
-
-<div class="canvas-wrap" id="canvas-wrap">
-  <svg id="mindmap" viewBox="0 0 1600 1200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>
+<div id="view-3d">
+  <canvas id="c3d"></canvas>
+  <div id="labels"></div>
 </div>
 
-<div class="legend">
-  <div class="legend-row"><span class="legend-dot" style="background:#185FA5"></span>SAP</div>
-  <div class="legend-row"><span class="legend-dot" style="background:#534AB7"></span>KPIs</div>
-  <div class="legend-row"><span class="legend-dot" style="background:#993C1D"></span>Metodologías</div>
-  <div class="legend-row"><span class="legend-dot" style="background:#0F6E56"></span>Soft skills</div>
-  <div class="legend-row"><span class="legend-dot" style="background:#A32D2D"></span>Mis números</div>
+<div id="view-cards">
+  <div class="cat-tabs" id="cat-tabs"></div>
+  <div class="cards-grid" id="cards-grid"></div>
 </div>
 
-<div class="zoom-info" id="zoom-info">100%</div>
+<div id="legend"></div>
+<div id="hint"><i class="ti ti-3d-rotate"></i> Arrastra para rotar · rueda para zoom · clic en nodo</div>
+<div id="zoom-info">100%</div>
 
-<div class="overlay" id="overlay" onclick="closeOutside(event)">
-  <div class="modal" id="modal">
-    <button class="modal-close" onclick="closeModal()"><i class="ti ti-x"></i> Cerrar</button>
-    <div id="modal-body"></div>
+<a class="view-switch" href="pmi_entrevista.html"><i class="ti ti-list-details"></i> Ver Guía de Entrevista</a>
+
+<div id="detail-overlay" onclick="closeDetail(event)">
+  <div id="detail-panel">
+    <button class="detail-close" onclick="closeDetail()"><i class="ti ti-x"></i> Cerrar</button>
+    <div id="detail-body"></div>
   </div>
 </div>
 
 <script>
+// ─────────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────────
 const DATA = [
-  {id:"sap-pm",cat:"sap",title:"SAP PM",short:"Plant Maintenance — planes preventivos y órdenes de trabajo",
+  {id:"sap-pm",cat:"sap",title:"SAP PM",short:"Plant Maintenance — planes y órdenes",
   terms:[
-    {name:"SAP PM",def:"Módulo Plant Maintenance. Gestiona órdenes de trabajo, planes preventivos, historial de equipos.",ex:"Plan 'cambiar aceite cada 500h' → SAP genera orden automática."},
-    {name:"Órdenes de trabajo",def:"Cada intervención se registra con costo, tiempo y técnico asignado.",ex:""},
-    {name:"Planes de mantenimiento",def:"Calendario automático: tareas recurrentes por tiempo, horas de uso o eventos.",ex:""}
+    {name:"SAP PM",def:"Módulo Plant Maintenance. Órdenes de trabajo, planes preventivos, historial de equipos.",ex:"Plan 'aceite cada 500h' → orden automática."},
+    {name:"Notification vs. Work Order",def:"Notification: reporte de un problema (aviso). Work Order: la orden ejecutable con costos, materiales y mano de obra.",ex:""},
+    {name:"Functional Location vs. Equipment",def:"Functional Location: ubicación física fija (línea, área). Equipment: el activo móvil instalado ahí.",ex:""},
+    {name:"Tipos de mantenimiento",def:"Preventive (planeado), Corrective (tras falla controlada), Breakdown (emergencia).",ex:""}
   ],
-  interviewer:"'¿Qué módulos de SAP usaste?' — responde: PM para planes y órdenes, MM para refacciones.",
-  answer:"'En PM diseñé los planes preventivos y tracé cada reparación. Cumplimiento al 91%.'",
-  myNum:"91% cumplimiento preventivo. Migración Intelisis → SAP Business One. Módulos PM + MM."},
+  interviewer:"'¿Qué módulos de SAP usaste?' → PM para planes/órdenes, MM para refacciones. Pueden profundizar en notification vs. order.",
+  answer:"'En PM diseñé planes preventivos y tracé reparaciones. Cumplimiento 91%.'",
+  myNum:"91% cumplimiento. Migración Intelisis → SAP B1. Módulos PM+MM."},
 
-  {id:"sap-mm",cat:"sap",title:"SAP MM",short:"Materials Management — refacciones, min/máx, compras",
+  {id:"sap-mm",cat:"sap",title:"SAP MM",short:"Materials Management — refacciones",
   terms:[
-    {name:"SAP MM",def:"Materials Management. Controla inventario de refacciones, catálogos, compras automáticas, consumo por equipo.",ex:""},
-    {name:"Min/máx",def:"Mínimo: si stock baja de X, genera orden de compra automática. Máximo: límite para no sobreacumular.",ex:"Rodamientos mín=5, máx=15. Si tienes 4 → compra hasta 15."},
-    {name:"Catálogo de materiales",def:"Base de datos en SAP con código, descripción y proveedor de cada refacción.",ex:""}
+    {name:"SAP MM",def:"Inventario de refacciones, catálogos, compras automáticas, consumo por equipo.",ex:""},
+    {name:"Min/máx",def:"Mín: stock bajo X → orden de compra. Máx: límite para no sobreacumular.",ex:"Mín=5, máx=15. Tienes 4 → compra hasta 15."},
+    {name:"Catálogo de materiales",def:"Código, descripción, proveedor de cada refacción.",ex:""}
   ],
-  interviewer:"'¿Cómo controlabas el inventario?' — menciona min/máx, consumo vs. presupuesto, evitar paros por falta de repuestos.",
-  answer:"'En MM configuré min/máx para evitar paros por refacciones. ~30% ahorro en correctivo.'",
-  myNum:"~30% ahorro en correctivo. Niveles mín/máx en refacciones críticas de flota."},
+  interviewer:"'¿Cómo controlabas inventario?' → min/máx, consumo vs. presupuesto, evitar paros por repuestos.",
+  answer:"'En MM configuré min/máx para evitar paros. ~30% ahorro en correctivo.'",
+  myNum:"~30% ahorro correctivo. Min/máx en refacciones críticas."},
 
-  {id:"cmms",cat:"sap",title:"CMMS",short:"Sistema computarizado de gestión de mantenimiento",
+  {id:"cmms",cat:"sap",title:"CMMS",short:"Sistema gestión de mantenimiento",
   terms:[
-    {name:"CMMS",def:"Computerized Maintenance Management System. Software que centraliza información de mantenimiento. SAP PM es un CMMS.",ex:"Aro Asfaltos: diseñaste CMMS con trazabilidad antes de migrar a SAP."},
-    {name:"Trazabilidad",def:"Rastrear historial completo: quién intervino, cuándo, qué se hizo, refacciones, costo.",ex:""}
+    {name:"CMMS",def:"Computerized Maintenance Management System. SAP PM es un CMMS.",ex:"Aro: diseñaste CMMS con trazabilidad antes de SAP."},
+    {name:"Trazabilidad",def:"Historial completo: quién, cuándo, qué, refacciones, costo.",ex:""}
   ],
-  interviewer:"Énfasis: antes no había control, tú lo diseñaste y mediste impacto con KPIs.",
-  answer:"'Diseñé el CMMS con trazabilidad completa en ERP. De 0% control formal a 91% cumplimiento preventivo.'",
-  myNum:"De cero control a sistema con KPIs semanales. +41% disponibilidad de flota."},
+  interviewer:"Énfasis: antes 0 control, tú lo diseñaste y mediste con KPIs.",
+  answer:"'Diseñé CMMS con trazabilidad. De 0% control a 91% cumplimiento.'",
+  myNum:"De cero a sistema con KPIs semanales. +41% disponibilidad."},
 
-  {id:"mttr-mtbf",cat:"kpi",title:"MTTR / MTBF",short:"Tiempo promedio de reparación y entre fallas",
+  {id:"mttr-mtbf",cat:"kpi",title:"MTTR / MTBF",short:"Reparación y entre fallas",
   terms:[
-    {name:"MTTR",def:"Mean Time To Repair. Promedio para reparar un equipo. Meta: reducirlo.",ex:"3 reparaciones: 2h, 4h, 6h → MTTR = 4h."},
-    {name:"MTBF",def:"Mean Time Between Failures. Promedio entre fallos. Mide confiabilidad. Meta: aumentarlo.",ex:"Equipo falla cada 3 semanas → MTBF = 21 días."},
-    {name:"Relación",def:"Buen preventivo aumenta MTBF y reduce MTTR.",ex:""}
+    {name:"MTTR",def:"Mean Time To Repair. Promedio para reparar. Meta: reducir.",ex:"2h+4h+6h → MTTR=4h."},
+    {name:"MTBF",def:"Mean Time Between Failures. Promedio entre fallos. Meta: aumentar.",ex:"Falla cada 3 semanas → MTBF=21 días."},
+    {name:"Relación",def:"Buen preventivo: ↑MTBF y ↓MTTR.",ex:""}
   ],
-  interviewer:"'¿Cómo medías el desempeño del plan?' — nombra MTTR, MTBF y cómo los visualizabas.",
-  answer:"'Monitoreaba MTTR y MTBF semana a semana en Power BI. MTBF subió con preventivo.'",
-  myNum:"KPIs semanales en Power BI desde Excel. Cortes cada 7 días."},
+  interviewer:"'¿Cómo medías desempeño?' → MTTR, MTBF, visualización.",
+  answer:"'MTTR y MTBF semanal en Power BI. MTBF subió con preventivo.'",
+  myNum:"KPIs semanales Power BI desde Excel. Cortes 7 días."},
 
   {id:"oee",cat:"kpi",title:"OEE",short:"Disponibilidad × Rendimiento × Calidad",
   terms:[
-    {name:"OEE",def:"Overall Equipment Effectiveness. Disponibilidad × Rendimiento × Calidad. Meta manufactura: >85%.",ex:""},
-    {name:"Disponibilidad",def:"% de tiempo que el equipo operó vs. tiempo programado.",ex:"Si debía operar 10h pero paró 2h → 80%."},
-    {name:"Rendimiento",def:"Velocidad real vs. velocidad teórica máxima.",ex:""},
-    {name:"Calidad",def:"Piezas buenas vs. total producido.",ex:""}
+    {name:"OEE",def:"Overall Equipment Effectiveness. Meta manufactura: >85%.",ex:""},
+    {name:"Disponibilidad",def:"% operando vs. programado.",ex:"Debía 10h, paró 2h → 80%."},
+    {name:"Rendimiento",def:"Velocidad real vs. teórica.",ex:""},
+    {name:"Calidad",def:"Piezas buenas vs. total.",ex:""}
   ],
-  interviewer:"No usaste OEE en Aro (es flota). Sé honesto: 'Usé disponibilidad; OEE lo aplicaría en línea de producción PMI.'",
-  answer:"'Mi foco fue disponibilidad de flota. En PMI aplicaría OEE completo en cada línea.'",
-  myNum:"+41% disponibilidad flota. No OEE directo — referencia disponibilidad."},
+  interviewer:"No usaste OEE en Aro (flota). Honesto: 'Usé disponibilidad; OEE lo aplicaría en línea PMI.'",
+  answer:"'Foco en disponibilidad de flota. En PMI: OEE completo por línea.'",
+  myNum:"+41% disponibilidad. No OEE directo — referencia disponibilidad."},
 
-  {id:"downtime",cat:"kpi",title:"Downtime",short:"Tiempo muerto — planeado vs. no planeado",
+  {id:"downtime",cat:"kpi",title:"Downtime",short:"Planeado vs. no planeado",
   terms:[
-    {name:"No planeado",def:"Paro sorpresa, el más costoso. Objetivo: minimizar con preventivo.",ex:"Aro Asfaltos: quejas constantes del área de obra = downtime no planeado."},
-    {name:"Planeado",def:"Paro programado para preventivo. Aceptable y controlado.",ex:""},
-    {name:"Costo/hora",def:"En PMI, cada hora de paro puede costar $50,000+ MXN. Justifica inversión preventiva.",ex:""}
+    {name:"No planeado",def:"Paro sorpresa, el más costoso. Minimizar con preventivo.",ex:"Aro: quejas del área de obra."},
+    {name:"Planeado",def:"Paro programado. Aceptable.",ex:""},
+    {name:"Costo/hora",def:"PMI: paro puede costar $50,000+ MXN/h. Justifica preventivo.",ex:""}
   ],
-  interviewer:"Ancla decisiones de presupuesto en costo del downtime no planeado. Argumento más poderoso en manufactura.",
-  answer:"'Costo de paro no planeado >> costo preventivo. Eso guía mi priorización.'",
-  myNum:"Aro Asfaltos: de reactivo 100% a preventivo programado → -41% paros."},
+  interviewer:"Ancla presupuesto en costo de downtime no planeado.",
+  answer:"'Costo de paro >> costo preventivo. Guía mi priorización.'",
+  myNum:"Aro: reactivo 100% → preventivo → -41% paros."},
 
-  {id:"rcm",cat:"metodologia",title:"Causa raíz",short:"Ishikawa, 5 Porqués, Pareto",
+  {id:"pm-compliance",cat:"kpi",title:"Planned vs. Reactive",short:"Ratio planeado/reactivo — la vacante lo pide literal",
   terms:[
-    {name:"Ishikawa",def:"Espina de pescado. 6Ms: Máquina, Mano de obra, Método, Material, Medio ambiente, Medición.",ex:""},
-    {name:"5 Porqués",def:"Preguntar '¿por qué?' 5 veces hasta la causa raíz.",ex:"Falla → rodamiento roto → sin lubricación → no hay plan → causa raíz."},
-    {name:"Pareto",def:"80% problemas vienen del 20% de causas. Ataca primero los fallos más frecuentes.",ex:""}
+    {name:"Planned vs. Reactive Ratio",def:"% trabajo planeado vs. reactivo. Mundo-clase: >80% planeado.",ex:"100 órdenes/mes, 75 planeadas → 75% planned."},
+    {name:"PM Compliance",def:"% de mantenimientos preventivos ejecutados a tiempo vs. programados.",ex:"Tu 91% es esto."},
+    {name:"Schedule Compliance",def:"% del plan semanal ejecutado como se programó.",ex:""},
+    {name:"Backlog",def:"Trabajo pendiente acumulado. Backlog sano: 2-4 semanas.",ex:""}
   ],
-  interviewer:"Mala: 'lo arreglé'. Buena: 'usé 5 Porqués → era operación, no equipo → capacitación.'",
-  answer:"'Fallo recurrente: histórico → 5 Porqués → causa raíz → CAPA.'",
-  myNum:"Distinguiste fallos de equipo vs. mala operación. Menciónalo como ejemplo."},
+  interviewer:"PMI pide LITERAL 'increase ratio of planned vs reactive work'. Nómbralo sin que pregunten.",
+  answer:"'Mi meta sería subir el ratio planned/reactive. En Aro pasé de 100% reactivo a 91% PM compliance.'",
+  myNum:"91% PM compliance es tu prueba directa de este KPI. Conéctalo a la accountability de PMI."},
 
-  {id:"fmea",cat:"metodologia",title:"FMEA / AMEF",short:"Análisis de modos de falla",
+  {id:"rcm-tools",cat:"metodologia",title:"Causa raíz",short:"Ishikawa, 5 Porqués, Pareto",
   terms:[
-    {name:"FMEA",def:"¿Qué puede fallar? ¿Cuál es el impacto? ¿Cómo lo prevenimos?",ex:""},
-    {name:"RPN",def:"Severidad × Ocurrencia × Detección. Prioriza qué fallos atacar primero.",ex:"RPN alto = primer candidato a preventivo."},
-    {name:"Aplicación",def:"FMEA en equipos críticos → alimenta plan preventivo en SAP PM.",ex:""}
+    {name:"Ishikawa",def:"6Ms: Máquina, Mano de obra, Método, Material, Medio, Medición.",ex:""},
+    {name:"5 Porqués",def:"'¿Por qué?' 5 veces hasta causa raíz.",ex:"Falla → rodamiento → sin lubricación → no hay plan → raíz."},
+    {name:"Pareto",def:"80% problemas = 20% causas.",ex:""}
   ],
-  interviewer:"'¿Cómo decides qué incluir en preventivo?' — menciona FMEA para priorizar por criticidad.",
-  answer:"'AMEF en equipos críticos → modos de falla de alto impacto → tareas preventivas en SAP PM.'",
-  myNum:"AMEF en taller Aro Asfaltos para priorizar máquinas con mayor riesgo de paro."},
+  interviewer:"Mala: 'lo arreglé'. Buena: '5 Porqués → era operación → capacitación.'",
+  answer:"'Histórico → 5 Porqués/Ishikawa → causa raíz → CAPA.'",
+  myNum:"Distinguiste fallo de equipo vs. mala operación."},
 
-  {id:"capa",cat:"metodologia",title:"CAPA",short:"Correctivo + Preventivo documentado",
+  {id:"fmea",cat:"metodologia",title:"FMEA / AMEF",short:"Modos de falla",
   terms:[
-    {name:"Correctivo",def:"Reparar el problema inmediato. Regresa el equipo a operación.",ex:""},
-    {name:"Preventivo",def:"Cambiar algo para que no vuelva: plan, procedimiento, capacitación.",ex:""},
-    {name:"Documentación",def:"Qué pasó, qué se hizo, responsable, fecha de cierre.",ex:"Ransomware → correctivo: recuperar datos. Preventivo: respaldo + ciberseguridad."}
+    {name:"FMEA",def:"¿Qué falla? ¿Impacto? ¿Cómo prevenir?",ex:""},
+    {name:"RPN",def:"Severidad × Ocurrencia × Detección. Prioriza.",ex:"RPN alto → primer preventivo."},
+    {name:"Aplicación",def:"FMEA en críticos → alimenta plan preventivo SAP PM.",ex:""}
   ],
-  interviewer:"PMI quiere ver que cierras el ciclo con CAPA formal. Tu caso ransomware es el mejor ejemplo.",
-  answer:"'Cada fallo se cierra con CAPA: acción inmediata + cambio permanente.'",
-  myNum:"Turbo Control: CAPA en turbomaquinaria. Aro: CAPA post-ransomware con ROI."},
+  interviewer:"'¿Cómo decides qué va a preventivo?' → FMEA por criticidad.",
+  answer:"'AMEF en críticos → modos de falla alto impacto → tareas SAP PM.'",
+  myNum:"AMEF en taller Aro para priorizar máquinas de mayor riesgo."},
 
-  {id:"lean",cat:"metodologia",title:"Lean Six Sigma",short:"Eliminar desperdicio y variabilidad. 5S de base.",
+  {id:"capa",cat:"metodologia",title:"CAPA",short:"Correctivo + Preventivo",
   terms:[
-    {name:"Lean",def:"Eliminar desperdicios. Paro no planeado = desperdicio puro.",ex:""},
-    {name:"Six Sigma",def:"Reducir variabilidad. Tiempos de reparación inconsistentes = costo impredecible.",ex:""},
+    {name:"Correctivo",def:"Arregla el problema inmediato.",ex:""},
+    {name:"Preventivo",def:"Evita recurrencia: plan, procedimiento, capacitación.",ex:""},
+    {name:"Documentación",def:"Qué pasó, qué se hizo, responsable, fecha.",ex:"Ransomware → correctivo: recuperar. Preventivo: respaldo+ciberseguridad."}
+  ],
+  interviewer:"PMI quiere ciclo cerrado con CAPA. Caso ransomware = mejor ejemplo.",
+  answer:"'Cada fallo cierra con CAPA: acción inmediata + cambio permanente.'",
+  myNum:"Turbo: CAPA turbomaquinaria. Aro: CAPA post-ransomware con ROI."},
+
+  {id:"lean",cat:"metodologia",title:"Lean Six Sigma",short:"Desperdicio y variabilidad. 5S.",
+  terms:[
+    {name:"Lean",def:"Eliminar desperdicio. Paro = desperdicio.",ex:""},
+    {name:"Six Sigma",def:"Reducir variabilidad. Tiempos inconsistentes = costo impredecible.",ex:""},
     {name:"5S",def:"Sort, Set, Shine, Standardize, Sustain.",ex:""},
-    {name:"Kaizen",def:"Mejora continua incremental. Cultura que PMI busca.",ex:""}
+    {name:"Kaizen",def:"Mejora continua incremental.",ex:""}
   ],
-  interviewer:"Menciona Lean Six Sigma como marco de pensamiento. 'Busco desperdicio: tiempo muerto, retrabajos, variabilidad.'",
-  answer:"'Lean para eliminar paros, Six Sigma para estandarizar tiempos. 5S como base.'",
-  myNum:"Lean → ~30% ahorro en correctivo. 5S en Lumbra."},
+  interviewer:"Marco de pensamiento. 'Busco desperdicio: tiempo muerto, retrabajos, variabilidad.'",
+  answer:"'Lean para eliminar paros, Six Sigma para estandarizar tiempos. 5S base.'",
+  myNum:"Lean → ~30% ahorro correctivo. 5S en Lumbra."},
 
-  {id:"fat-sat",cat:"metodologia",title:"FAT / SAT",short:"Pruebas de aceptación de equipo",
+  {id:"fat-sat",cat:"metodologia",title:"FAT / SAT",short:"Aceptación de equipo",
   terms:[
-    {name:"FAT",def:"Factory Acceptance Test. Pruebas en fábrica del fabricante antes de enviar.",ex:""},
-    {name:"SAT",def:"Site Acceptance Test. Pruebas en tu planta cuando llega el equipo.",ex:""},
-    {name:"Protocolos",def:"Documentos con criterios de aprobación, firmas y fechas.",ex:""}
+    {name:"FAT",def:"Factory Acceptance Test. Pruebas en fábrica antes de enviar.",ex:""},
+    {name:"SAT",def:"Site Acceptance Test. Pruebas en tu planta al llegar.",ex:""},
+    {name:"Protocolos",def:"Criterios de aprobación, firmas, fechas.",ex:""}
   ],
-  interviewer:"Si preguntan integración de equipo nuevo — menciona FAT/SAT.",
-  answer:"'En GD Installazioni estandaricé FAT/SAT. Aplicaría lo mismo en PMI.'",
-  myNum:"GD Installazioni (may–oct 2023): FAT/SAT y control de cambios."},
+  interviewer:"Integración de equipo nuevo → FAT/SAT.",
+  answer:"'En GD estandaricé FAT/SAT. Aplicaría igual en PMI.'",
+  myNum:"GD Installazioni (may–oct 2023): FAT/SAT + control de cambios."},
 
-  {id:"conflicto",cat:"soft",title:"Manejo de conflicto",short:"Datos > opiniones. ROI > autoridad.",
+  {id:"rcm",cat:"confiabilidad",title:"RCM",short:"Reliability-Centered Maintenance — vacante lo pide 3×",
   terms:[
-    {name:"Tu historia estrella",def:"Ransomware Aro: solicitaste presupuesto → negado → ataque → mostraste costo real vs. prevención → aprobado + extra.",ex:""},
-    {name:"El patrón",def:"1) Identifica problema. 2) Cuantifica costo de NO actuar. 3) Propón con menor costo. 4) Escala con datos.",ex:""}
+    {name:"RCM",def:"Define la estrategia óptima por activo según consecuencia de falla: preventivo, predictivo, correctivo o rediseño.",ex:""},
+    {name:"7 preguntas RCM",def:"Funciones, fallas funcionales, modos de falla, efectos, consecuencias, tareas proactivas, acciones por defecto.",ex:""},
+    {name:"Por qué importa",def:"La vacante dice 'reliability' 3 veces y pide 'proactive cost-effective maintenance strategies'. RCM es el marco exacto.",ex:""}
+  ],
+  interviewer:"Term clave de la vacante. Conéctalo a 'cost-effective strategies' para demostrar dominio del rol.",
+  answer:"'Aplicaría RCM para definir por activo la estrategia óptima según consecuencia de falla, no preventivo genérico.'",
+  myNum:"No lo nombraste así en Aro, pero tu lógica (priorizar críticos con AMEF) es RCM en práctica. Usa el término."},
+
+  {id:"predictivo",cat:"confiabilidad",title:"Predictivo / IoT",short:"Mantenimiento por condición",
+  terms:[
+    {name:"Predictivo",def:"Mantener por condición real, no por tiempo. Sensores detectan degradación antes de la falla.",ex:"Vibración anormal → alerta → reparas antes de romper."},
+    {name:"Técnicas",def:"Análisis de vibración, termografía, análisis de aceite, ultrasonido.",ex:""},
+    {name:"vs. Preventivo",def:"Preventivo: por tiempo/uso fijo. Predictivo: por condición. Predictivo evita sobre-mantenimiento.",ex:""}
+  ],
+  interviewer:"PMI es manufactura moderna. Sé honesto si no lo implementaste directamente.",
+  answer:"'Propondría predictivo en equipos críticos: vibración y termografía para detectar degradación antes de la falla.'",
+  myNum:"En entrevista mock propusiste IoT predictivo. Tienes la lógica de ROI clara."},
+
+  {id:"criticidad",cat:"confiabilidad",title:"Criticidad",short:"Matriz de criticidad de activos",
+  terms:[
+    {name:"Matriz de criticidad",def:"Clasifica activos por probabilidad de falla × consecuencia (producción, seguridad, costo).",ex:"Crítico = alta probabilidad + alta consecuencia → máxima prioridad."},
+    {name:"ABC de activos",def:"A: críticos (preventivo+predictivo). B: importantes (preventivo). C: bajos (correctivo aceptable).",ex:""}
+  ],
+  interviewer:"'¿Cómo priorizas con presupuesto limitado?' → matriz de criticidad.",
+  answer:"'Construiría matriz de criticidad: probabilidad × consecuencia. Recursos a los activos A primero.'",
+  myNum:"Conecta con tu respuesta de presupuesto en la entrevista mock."},
+
+  {id:"design-out",cat:"confiabilidad",title:"Design-out",short:"Eliminar mantenimiento por rediseño — texto literal vacante",
+  terms:[
+    {name:"Design-out maintenance",def:"Rediseñar para eliminar la necesidad de mantenimiento, en vez de seguir manteniéndolo.",ex:"Rodamiento que falla siempre → rediseñar montaje para que no aplique esa carga."},
+    {name:"Cuándo aplica",def:"Cuando el costo de mantener supera el costo de rediseñar. La vacante lo menciona literal: 'design out maintenance activities'.",ex:""}
+  ],
+  interviewer:"Frase textual de la vacante. Nombrarla = leíste el job description a fondo.",
+  answer:"'Donde mantener no sea costo-efectivo, evaluaría design-out: rediseñar para eliminar el modo de falla.'",
+  myNum:"En GD identificaste 'design-out opportunities' en comisionamiento. Tienes ejemplo real."},
+
+  {id:"lifecycle",cat:"ciclovida",title:"Lifecycle Cost",short:"Costo total de propiedad (TCO)",
+  terms:[
+    {name:"Lifecycle Cost / TCO",def:"Costo total: compra + operación + mantenimiento + paros + desecho.",ex:"Equipo barato con alto mantenimiento puede costar más que uno caro confiable."},
+    {name:"Aplicación",def:"Justifica compras, reemplazos y estrategias con números de largo plazo.",ex:""}
+  ],
+  interviewer:"Accountability de PMI: 'recommend appropriate actions' para equipos caros de mantener. TCO es el argumento.",
+  answer:"'Evaluaría con análisis de costo de ciclo de vida: a veces reemplazar es más barato que mantener.'",
+  myNum:"Conecta con tu skill listado 'lifecycle cost analysis'."},
+
+  {id:"specs",cat:"ciclovida",title:"Specs de compra",short:"Especificaciones para maquinaria nueva",
+  terms:[
+    {name:"Especificaciones técnicas",def:"Documento técnico para compra de maquinaria: requisitos de desempeño, ergonomía, mantenibilidad, estándares.",ex:""},
+    {name:"Coordinación",def:"La vacante pide coordinar con producción e ingeniería para preparar specs y autorizar documentación de equipo nuevo.",ex:""},
+    {name:"Mantenibilidad",def:"Diseñar/comprar pensando en facilidad de mantenimiento futuro (acceso, refacciones estándar, modularidad).",ex:""}
+  ],
+  interviewer:"Accountability directa de PMI. Conecta con tu experiencia de comisionamiento en GD.",
+  answer:"'Coordinaría specs con producción e ingeniería, priorizando mantenibilidad y costo de vida del equipo.'",
+  myNum:"GD Installazioni: trabajaste specs y criterios de aceptación de equipo nuevo."},
+
+  {id:"integracion",cat:"ciclovida",title:"Integración + Risk",short:"Equipo nuevo + risk assessment",
+  terms:[
+    {name:"Integración de equipo",def:"Instalar, comisionar y validar equipo nuevo cumpliendo legislación y procedimientos internos.",ex:""},
+    {name:"Risk assessment",def:"Evaluar riesgos de seguridad y operación antes de poner en marcha. Documentación requerida por la vacante.",ex:""},
+    {name:"Estandarización",def:"Plan de estandarización de máquinas ligado a mejora de procesos.",ex:""}
+  ],
+  interviewer:"Accountability de PMI: 'integrate new equipment, conduct risk assessments'. Tu FAT/SAT aplica directo.",
+  answer:"'Integraría equipo con FAT/SAT y risk assessment documentado antes de liberar a producción.'",
+  myNum:"FAT/SAT en GD = experiencia directa en esta accountability."},
+
+  {id:"conflicto",cat:"soft",title:"Manejo de conflicto",short:"Datos > autoridad",
+  terms:[
+    {name:"Historia estrella",def:"Ransomware Aro: presupuesto negado → ataque → mostraste costo real vs. prevención → aprobado + extra.",ex:""},
+    {name:"Patrón",def:"1) Identifica. 2) Cuantifica costo de no actuar. 3) Propón menor costo. 4) Escala con datos.",ex:""}
   ],
   interviewer:"PMI valoró: adaptabilidad, no confrontacional, influir con ROI.",
-  answer:"'Cuando dicen no, cuantifico riesgo de no actuar y propongo alternativas con menor costo.'",
-  myNum:"Caso estrella para behavioral questions. Costo recuperación > costo prevención → presupuesto + extra."},
+  answer:"'Cuando dicen no, cuantifico riesgo y propongo alternativas de menor costo.'",
+  myNum:"Caso estrella behavioral. Costo recuperación > prevención → presupuesto + extra."},
 
   {id:"primer-dia",cat:"soft",title:"Primeros 30 días",short:"Personas → datos → propuesta",
   terms:[
-    {name:"Semana 1",def:"Reunirte con supervisor de taller y operaciones. ¿Qué equipo duele más?",ex:"La gente que opera sabe la respuesta."},
-    {name:"Semanas 2–3",def:"Histórico de paros. Patrones. Calcular MTBF actual.",ex:""},
-    {name:"Días 30–60",def:"Propuesta con KPIs, plan preventivo y costo estimado.",ex:""}
+    {name:"Semana 1",def:"Supervisor de taller y operaciones. ¿Qué equipo duele más?",ex:"Quien opera sabe."},
+    {name:"Semanas 2-3",def:"Histórico de paros. Patrones. MTBF actual.",ex:""},
+    {name:"Días 30-60",def:"Propuesta con KPIs, plan, costo.",ex:""}
   ],
-  interviewer:"Tu mejor respuesta en la entrevista. 'Primero hablo con quien opera.'",
-  answer:"'Semana 1: hablo con taller. Semana 2: histórico. Día 30: propuesta con KPIs.'",
-  myNum:"Secuencia a memorizar: personas → datos → propuesta."},
+  interviewer:"Tu mejor respuesta. 'Primero hablo con quien opera.'",
+  answer:"'Semana 1: taller. Semana 2: histórico. Día 30: propuesta con KPIs.'",
+  myNum:"Secuencia: personas → datos → propuesta."},
 
-  {id:"sap-nivel",cat:"soft",title:"Nivel SAP",short:"Intermedio. Honesto. Coordiné más que ejecuté.",
+  {id:"sap-nivel",cat:"soft",title:"Nivel SAP",short:"Intermedio. Honesto.",
   terms:[
-    {name:"Tu nivel real",def:"Lideraste migración Intelisis → SAP Business One. Blueprint, validación, capacitación. PM y MM.",ex:""},
-    {name:"Qué no dominas",def:"Configuración avanzada. Transacciones que requieren consultor SAP.",ex:""},
-    {name:"Cómo manejarlo",def:"'No lo trabajé directamente, pero sé documentarme rápido.'",ex:""}
+    {name:"Nivel real",def:"Lideraste migración Intelisis → SAP B1. Blueprint, validación, capacitación. PM y MM.",ex:""},
+    {name:"Qué no dominas",def:"Configuración avanzada. Transacciones que requieren consultor.",ex:""},
+    {name:"Cómo manejarlo",def:"'No lo trabajé directo, pero me documento rápido.'",ex:""}
   ],
-  interviewer:"PMI sabe la diferencia consultor SAP vs. implementador. Tú eres implementador con conocimiento funcional.",
-  answer:"'Intermedio: lideré migración y me capacité. PM y MM. Reconozco funcionalidades por aprender.'",
-  myNum:"Migración Intelisis → SAP B1. Blueprint, flujos, capacitación → mejor trazabilidad."},
+  interviewer:"PMI distingue consultor vs. implementador. Tú: implementador con conocimiento funcional.",
+  answer:"'Intermedio: lideré migración, me capacité. PM y MM. Reconozco funcionalidades por aprender.'",
+  myNum:"Migración Intelisis → SAP B1. Blueprint, flujos, capacitación."},
 
-  {id:"numeros-clave",cat:"numeros",title:"Números clave",short:"Memoriza estos 5 datos",
+  {id:"debilidad",cat:"soft",title:"Tu debilidad real",short:"Pregunta trampa clásica",
   terms:[
-    {name:"+41%",def:"Mejora en cumplimiento general de mantenimiento.",ex:""},
-    {name:"91%",def:"Cumplimiento de preventivo en taller.",ex:""},
-    {name:"~30%",def:"Ahorro en correctivo con Lean Six Sigma.",ex:""},
-    {name:"Stack KPIs",def:"Excel → Power BI. Cortes semanales.",ex:""},
-    {name:"0 → CMMS",def:"Pasaste de cero control a sistema con trazabilidad.",ex:""}
+    {name:"Qué NO decir",def:"'Soy perfeccionista', 'trabajo demasiado'. El reclutador lo detecta como evasión.",ex:""},
+    {name:"Qué decir",def:"Una debilidad real + qué haces para mejorarla.",ex:""},
+    {name:"Tu mejor opción",def:"'Tiendo a extenderme al explicar contexto técnico; estoy trabajando en respuestas más concisas.'",ex:""}
   ],
-  interviewer:"PMI va a pedir números. Si dudas, pierdes credibilidad.",
-  answer:"'41% cumplimiento general, 91% en taller. 30% ahorro correctivo. Power BI semanal.'",
-  myNum:"TUS números. Defiéndelos: baseline, qué hiciste, cómo lo mediste."},
+  interviewer:"Buscan autoconocimiento y plan de acción.",
+  answer:"'Mi nivel de SAP es funcional, no de consultor. Lo reconozco y me capacito activamente.'",
+  myNum:"Honestidad sobre SAP + brevedad. Convierte tus 2 áreas de mejora en respuesta preparada."},
 
-  {id:"presupuesto",cat:"numeros",title:"Presupuesto",short:"Preventivo > IoT > spare parts",
+  {id:"stakeholders",cat:"soft",title:"Producción vs. Mtto",short:"Conflicto clásico de stakeholders",
   terms:[
-    {name:"Marco de decisión",def:"Sin datos no priorizo bien. Con datos: preventivo crítico > IoT (si ROI) > spare parts.",ex:""},
-    {name:"ROI de IoT",def:"¿El ahorro anual supera la inversión en 12–18 meses?",ex:""},
-    {name:"Validar resultados",def:"IoT da 8% en vez del 20%: diagnostica instalación → calibración → cálculo.",ex:""}
+    {name:"El conflicto",def:"Producción quiere la máquina corriendo. Mantenimiento necesita pararla para preventivo.",ex:""},
+    {name:"Cómo resolver",def:"Negociar ventanas de mantenimiento, demostrar con datos que el preventivo programado cuesta menos.",ex:""},
+    {name:"Tu evidencia",def:"En Aro coordinaste con gerente de taller y área de obra para alinear necesidades.",ex:""}
   ],
-  interviewer:"PMI espera que pidas datos antes de decidir. 'Sin datos no puedo priorizar bien' es respuesta madura.",
-  answer:"'Primero datos: historial, costo/hora, criticidad. Luego: preventivo > IoT validado > spare parts.'",
-  myNum:"-30% en correctivo valida tu criterio."}
+  interviewer:"Pregunta muy probable en manufactura. Quieren ver que balanceas producción y confiabilidad.",
+  answer:"'Negocio ventanas de preventivo mostrando que un paro programado de 2h evita uno no planeado de 8h.'",
+  myNum:"Aro: coordinaste obra + taller. Tienes ejemplo de alinear stakeholders con datos."},
+
+  {id:"salida",cat:"soft",title:"Por qué cambias",short:"Por qué dejas tu empleo",
+  terms:[
+    {name:"Qué NO decir",def:"Quejas del empleo anterior, salario como única razón.",ex:""},
+    {name:"Qué decir",def:"Búsqueda de crecimiento en manufactura multinacional, estándares globales.",ex:""},
+    {name:"Tu narrativa",def:"De gestión de activos en flota a manufactura de clase mundial.",ex:""}
+  ],
+  interviewer:"Buscan motivación positiva (hacia PMI), no huida.",
+  answer:"'Busco aplicar mi experiencia en activos a manufactura multinacional, con la escala que PMI ofrece.'",
+  myNum:"Enmarca como progresión. Hacia PMI, no desde Aro."},
+
+  {id:"smoke-free",cat:"pmi",title:"Smoke-free / IQOS",short:"La transformación de PMI",
+  terms:[
+    {name:"Estrategia smoke-free",def:"PMI transita de cigarro combustible a productos sin humo (tabaco calentado, vapeo).",ex:""},
+    {name:"IQOS",def:"Producto estrella de tabaco calentado de PMI. Calienta tabaco sin combustión.",ex:""},
+    {name:"Impacto operacional",def:"Productos nuevos = procesos nuevos = equipos nuevos = nuevos retos de mantenimiento y confiabilidad.",ex:""}
+  ],
+  interviewer:"En el mock tu respuesta sobre PMI fue filosófica. Necesitan la conexión OPERACIONAL.",
+  answer:"'La transición a smoke-free implica equipos y procesos nuevos. Como Ing. de Activos, aseguraría confiabilidad en esas líneas.'",
+  myNum:"Conecta su estrategia con TU rol concreto: equipos nuevos → tu trabajo de confiabilidad."},
+
+  {id:"por-que-pmi",cat:"pmi",title:"Por qué PMI",short:"Respuesta operacional, no genérica",
+  terms:[
+    {name:"Qué NO decir",def:"'Es grande', 'quiero crecer', 'buena empresa'. Genérico = olvidable.",ex:""},
+    {name:"Qué decir",def:"Manufactura de clase mundial en plena transformación, estándares globales, complejidad técnica real.",ex:""},
+    {name:"Tu ángulo",def:"Transformación = problemas de confiabilidad sin resolver aún = oportunidad de impacto desde el día uno.",ex:""}
+  ],
+  interviewer:"Diferénciate. Conecta tu experiencia específica con su momento específico.",
+  answer:"'PMI está cambiando su base productiva. Eso genera retos de confiabilidad nuevos donde mi experiencia genera impacto inmediato.'",
+  myNum:"Específico > genérico. Su transformación + tu skill = match."},
+
+  {id:"6-meses",cat:"pmi",title:"Primeros 6 meses",short:"Qué vas a lograr concreto",
+  terms:[
+    {name:"Mes 1-2",def:"Mapear activos críticos, entender KPIs actuales, hablar con taller y producción.",ex:""},
+    {name:"Mes 3-4",def:"Identificar el equipo de mayor impacto en downtime, aplicar causa raíz, proponer plan.",ex:""},
+    {name:"Mes 5-6",def:"Implementar mejora medible: subir disponibilidad o PM compliance de una línea crítica.",ex:""}
+  ],
+  interviewer:"En el mock esto fue vago. Necesitan un plan concreto.",
+  answer:"'En 6 meses: mapeo de criticidad, ataco el equipo de mayor downtime con causa raíz, y mejoro su disponibilidad de forma medible.'",
+  myNum:"Concreto y medible. No 'herramientas agénticas' — eso te restó en el mock."},
+
+  {id:"gap-experiencia",cat:"gaps",title:"Gap: 3-4 años",short:"Experiencia concentrada ~2.5 años",
+  terms:[
+    {name:"El gap",def:"Vacante pide 3-4 años en mantenimiento/activos. Tu experiencia directa concentrada: ~2.5 años.",ex:""},
+    {name:"Cómo defenderlo",def:"Suma experiencia adyacente: operaciones (Lumbra), I4.0 (Continental). Énfasis en profundidad e impacto medible.",ex:""},
+    {name:"Frase clave",def:"'Mi experiencia es concentrada pero de alto impacto: implementé un CMMS de cero con resultados medibles.'",ex:""}
+  ],
+  interviewer:"NO ocultes el gap. Reconócelo y redirige a impacto.",
+  answer:"'Tengo ~3 años en activos sumando roles. Concentrados pero con impacto medible: CMMS desde cero, +41% disponibilidad.'",
+  myNum:"Tu defensa: profundidad e impacto > antigüedad. Números reales como prueba."},
+
+  {id:"gap-ingles",cat:"gaps",title:"Gap: inglés B2",short:"Vacante pide 'fluent'",
+  terms:[
+    {name:"El gap",def:"Vacante: 'fluent in English'. Tu nivel: B2 conversacional sólido.",ex:""},
+    {name:"Cómo manejarlo",def:"B2 es funcional para entorno laboral. Si la entrevista es en inglés, demuestra que te comunicas bien.",ex:""},
+    {name:"Riesgo real",def:"Prepara vocabulario de mantenimiento en inglés. Practica las respuestas modelo en inglés.",ex:""}
+  ],
+  interviewer:"Riesgo medio. B2 puede ser suficiente si demuestras comunicación efectiva.",
+  answer:"'My English is B2, solid for professional communication. I can handle technical discussions in asset management.'",
+  myNum:"Practica las respuestas modelo en inglés. El glosario técnico que ya tienes es suficiente."},
+
+  {id:"gap-trayectoria",cat:"gaps",title:"Gap: trayectoria",short:"Operaciones → TI → Activos",
+  terms:[
+    {name:"El gap",def:"Saltos: Operaciones (Lumbra) → TI (Aro) → ahora Activos. Puede leerse como falta de foco.",ex:""},
+    {name:"Narrativa de coherencia",def:"Hilo conductor: siempre optimizando operaciones y activos con datos. TI fue el medio (CMMS, ERP), no el fin.",ex:""},
+    {name:"Frase clave",def:"'Mi constante ha sido optimizar activos con datos. En TI implementé las herramientas que ahora aplico como Ing. de Activos.'",ex:""}
+  ],
+  interviewer:"El reclutador verá los saltos. Dale el hilo conductor antes de que lo cuestione.",
+  answer:"'Mi hilo conductor es optimización de activos con datos. TI fue el medio para construir el CMMS, no un cambio de carrera.'",
+  myNum:"Convierte el zigzag en progresión lógica hacia gestión de activos data-driven."},
+
+  {id:"gap-maestria",cat:"gaps",title:"Gap: maestría pausada",short:"IA aplicada en pausa",
+  terms:[
+    {name:"El gap",def:"Maestría en IA aplicada (ITESM) pausada indefinidamente. Puede leerse como abandono.",ex:""},
+    {name:"Cómo decirlo",def:"'Completé créditos de posgrado en IA aplicada; la pausé para priorizar mi desarrollo profesional.' Directo, sin drama.",ex:""},
+    {name:"En el CV",def:"'Graduate Coursework — Applied AI, 2023-2025'. No digas 'en curso'. No digas 'abandonada'.",ex:""}
+  ],
+  interviewer:"Si lo ven 'en curso' en LinkedIn y '2023-2025' en CV, la inconsistencia resta. Alinea ambos.",
+  answer:"'Cursé posgrado en IA aplicada con enfoque en analítica. Lo pausé para enfocarme en mi crecimiento profesional.'",
+  myNum:"Alinea LinkedIn con el CV. Mismo estatus en ambos lados."}
 ];
 
 const CATS = {
   sap:{label:"SAP",color:"#185FA5",bg:"#E6F1FB"},
   kpi:{label:"KPIs",color:"#534AB7",bg:"#EEEDFE"},
   metodologia:{label:"Metodologías",color:"#993C1D",bg:"#FAECE7"},
+  confiabilidad:{label:"Confiabilidad",color:"#0E7490",bg:"#DEF2F7"},
+  ciclovida:{label:"Ciclo de vida",color:"#A16207",bg:"#FAEFD7"},
   soft:{label:"Soft skills",color:"#0F6E56",bg:"#E1F5EE"},
-  numeros:{label:"Mis números",color:"#A32D2D",bg:"#FCEBEB"}
+  pmi:{label:"Sobre PMI",color:"#BE185D",bg:"#FBE4EE"},
+  gaps:{label:"Defensa de gaps",color:"#A32D2D",bg:"#FCEBEB"}
 };
 
-const W=1600, H=1200, CX=W/2, CY=H/2;
-const CENTER_R=70;
-const BRANCH_R=240;
-const LEAF_R=440;
+const CAT_BOX = {
+  sap:'box-blue',kpi:'box-purple',metodologia:'box-amber',
+  confiabilidad:'box-blue',ciclovida:'box-amber',
+  soft:'box-green',pmi:'box-purple',gaps:'box-red'
+};
 
-function buildMindmap(){
-  const svg=document.getElementById('mindmap');
-  svg.innerHTML='';
-  const ns='http://www.w3.org/2000/svg';
-  
-  // Get computed center color
-  const isDark=window.matchMedia('(prefers-color-scheme:dark)').matches;
-  const centerFill=isDark?'#f0efe8':'#1a1a18';
-  const centerText=isDark?'#1a1a18':'#fafaf8';
-  const textColor=isDark?'#f0efe8':'#1a1a18';
-  const lineColor=isDark?'rgba(255,255,255,0.15)':'rgba(0,0,0,0.15)';
-  
-  const catKeys=Object.keys(CATS);
-  const branchAngles={};
+// ─────────────────────────────────────────────
+// THREE.JS SCENE
+// ─────────────────────────────────────────────
+const isDark = !window.matchMedia('(prefers-color-scheme:light)').matches;
+let scene, camera, renderer, animId;
+let nodes3D = [];
+let is3D = true;
+
+function initThree(){
+  const canvas = document.getElementById('c3d');
+  renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:false});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.setClearColor(isDark ? 0x0d0d12 : 0xf4f4f0, 1);
+
+  scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(isDark ? 0x0d0d12 : 0xf4f4f0, 0.00065);
+
+  camera = new THREE.PerspectiveCamera(58, innerWidth/innerHeight, 1, 3000);
+  camera.position.set(0, 90, 720);
+  camera.lookAt(0, 0, 0);
+
+  const amb = new THREE.AmbientLight(0xffffff, isDark ? 0.5 : 0.8);
+  scene.add(amb);
+  const dir = new THREE.DirectionalLight(0xffffff, isDark ? 1.0 : 0.6);
+  dir.position.set(150, 250, 200);
+  scene.add(dir);
+  const dir2 = new THREE.DirectionalLight(isDark ? 0x8888ff : 0xffeedd, 0.3);
+  dir2.position.set(-200, -100, -150);
+  scene.add(dir2);
+
+  if(isDark) addStars();
+  window.addEventListener('resize', onResize);
+}
+
+function addStars(){
+  const geo = new THREE.BufferGeometry();
+  const n = 1200, pos = new Float32Array(n*3);
+  for(let i=0;i<n*3;i++) pos[i]=(Math.random()-0.5)*3200;
+  geo.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  const mat = new THREE.PointsMaterial({color:0xffffff,size:1.0,sizeAttenuation:true,transparent:true,opacity:0.35});
+  scene.add(new THREE.Points(geo,mat));
+}
+
+function buildScene(){
+  const catKeys = Object.keys(CATS);
+  const N = catKeys.length;
+
+  // Fibonacci sphere positions for categories
+  const catPos = {};
+  const gr = (1+Math.sqrt(5))/2;
   catKeys.forEach((k,i)=>{
-    branchAngles[k]=(i/catKeys.length)*Math.PI*2 - Math.PI/2;
+    const theta = Math.acos(1 - 2*(i+0.5)/N);
+    const phi   = 2*Math.PI*i/gr;
+    const r = 210;
+    catPos[k] = new THREE.Vector3(
+      r * Math.sin(theta) * Math.cos(phi),
+      r * Math.cos(theta) * 0.55,
+      r * Math.sin(theta) * Math.sin(phi)
+    );
   });
-  
-  // Draw lines first (so they're behind nodes)
-  const linesGroup=document.createElementNS(ns,'g');
-  linesGroup.setAttribute('id','lines');
-  svg.appendChild(linesGroup);
-  
-  // Center → branches
-  catKeys.forEach(k=>{
-    const angle=branchAngles[k];
-    const bx=CX+Math.cos(angle)*BRANCH_R;
-    const by=CY+Math.sin(angle)*BRANCH_R;
-    const line=document.createElementNS(ns,'line');
-    line.setAttribute('x1',CX);
-    line.setAttribute('y1',CY);
-    line.setAttribute('x2',bx);
-    line.setAttribute('y2',by);
-    line.setAttribute('stroke',CATS[k].color);
-    line.setAttribute('stroke-width','2');
-    line.setAttribute('opacity','0.5');
-    linesGroup.appendChild(line);
-  });
-  
-  // Group leaves by category
-  const grouped={};
+
+  // Leaf positions fanning out from category
+  const grouped = {};
   catKeys.forEach(k=>grouped[k]=[]);
   DATA.forEach(d=>grouped[d.cat].push(d));
-  
-  // Branches → leaves
+
   catKeys.forEach(k=>{
-    const branchAngle=branchAngles[k];
-    const bx=CX+Math.cos(branchAngle)*BRANCH_R;
-    const by=CY+Math.sin(branchAngle)*BRANCH_R;
-    const leaves=grouped[k];
-    const spread=Math.PI/3.2; // angular spread for leaves
+    const cp = catPos[k];
+    const leaves = grouped[k];
+    const nL = leaves.length;
+    if(!nL) return;
+    const outDir = cp.clone().normalize();
+    const tempUp = Math.abs(outDir.y)<0.85 ? new THREE.Vector3(0,1,0) : new THREE.Vector3(1,0,0);
+    const perp1 = new THREE.Vector3().crossVectors(outDir,tempUp).normalize();
+    const perp2 = new THREE.Vector3().crossVectors(outDir,perp1).normalize();
+
     leaves.forEach((leaf,i)=>{
-      const t=leaves.length===1?0.5:i/(leaves.length-1);
-      const leafAngle=branchAngle - spread/2 + spread*t;
-      const lx=CX+Math.cos(leafAngle)*LEAF_R;
-      const ly=CY+Math.sin(leafAngle)*LEAF_R;
-      leaf._x=lx;
-      leaf._y=ly;
-      // curved line
-      const path=document.createElementNS(ns,'path');
-      const mx=(bx+lx)/2;
-      const my=(by+ly)/2;
-      path.setAttribute('d',`M${bx},${by} Q${mx},${my} ${lx},${ly}`);
-      path.setAttribute('stroke',CATS[k].color);
-      path.setAttribute('stroke-width','1.5');
-      path.setAttribute('fill','none');
-      path.setAttribute('opacity','0.35');
-      linesGroup.appendChild(path);
+      const t = nL===1 ? 0 : (i/(nL-1))-0.5;
+      const fanA = t * (Math.PI*0.6);
+      const vOff = (i%3-1)*0.22;
+      const dir = outDir.clone()
+        .addScaledVector(perp1, Math.sin(fanA)*0.9)
+        .addScaledVector(perp2, vOff)
+        .normalize();
+      leaf._pos = cp.clone().addScaledVector(dir, 128);
     });
   });
-  
-  // Draw branch nodes
-  const branchGroup=document.createElementNS(ns,'g');
-  svg.appendChild(branchGroup);
+
+  // Lines
+  function addLine(a, b, color, op){
+    const geo = new THREE.BufferGeometry().setFromPoints([a,b]);
+    const mat = new THREE.LineBasicMaterial({color:new THREE.Color(color),transparent:true,opacity:op});
+    scene.add(new THREE.Line(geo,mat));
+  }
+
+  const O = new THREE.Vector3(0,0,0);
+  catKeys.forEach(k => addLine(O, catPos[k], CATS[k].color, 0.55));
+  DATA.forEach(d => addLine(catPos[d.cat], d._pos, CATS[d.cat].color, 0.30));
+
+  // Spheres
+  function addSphere(pos, r, color, emI){
+    const geo = new THREE.SphereGeometry(r,20,20);
+    const mat = new THREE.MeshStandardMaterial({
+      color:new THREE.Color(color),
+      emissive:new THREE.Color(color),
+      emissiveIntensity:emI,
+      roughness:0.25, metalness:0.4
+    });
+    const mesh = new THREE.Mesh(geo,mat);
+    mesh.position.copy(pos);
+    scene.add(mesh);
+
+    // glow halo
+    const gGeo = new THREE.SphereGeometry(r*2.8,8,8);
+    const gMat = new THREE.MeshBasicMaterial({
+      color:new THREE.Color(color),transparent:true,opacity:0.07,
+      blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.BackSide
+    });
+    mesh.add(new THREE.Mesh(gGeo,gMat));
+    return mesh;
+  }
+
+  // center
+  const cMesh = addSphere(O, 24, isDark?'#6366f1':'#4f46e5', 0.7);
+  nodes3D.push({mesh:cMesh, id:'__center', isCenter:true});
+
+  // branches
   catKeys.forEach(k=>{
-    const angle=branchAngles[k];
-    const bx=CX+Math.cos(angle)*BRANCH_R;
-    const by=CY+Math.sin(angle)*BRANCH_R;
-    const cat=CATS[k];
-    const g=document.createElementNS(ns,'g');
-    g.setAttribute('class','branch-node');
-    g.setAttribute('data-cat',k);
-    g.style.cursor='pointer';
-    g.addEventListener('click',()=>filterByCategory(k));
-    
-    const rect=document.createElementNS(ns,'rect');
-    rect.setAttribute('x',bx-60);
-    rect.setAttribute('y',by-22);
-    rect.setAttribute('width','120');
-    rect.setAttribute('height','44');
-    rect.setAttribute('rx','22');
-    rect.setAttribute('fill',cat.color);
-    rect.setAttribute('stroke',cat.color);
-    rect.setAttribute('stroke-width','2');
-    g.appendChild(rect);
-    
-    const text=document.createElementNS(ns,'text');
-    text.setAttribute('x',bx);
-    text.setAttribute('y',by+5);
-    text.setAttribute('text-anchor','middle');
-    text.setAttribute('fill','#ffffff');
-    text.setAttribute('font-size','15');
-    text.setAttribute('font-weight','500');
-    text.textContent=cat.label;
-    g.appendChild(text);
-    
-    branchGroup.appendChild(g);
+    const m = addSphere(catPos[k], 13, CATS[k].color, 0.55);
+    nodes3D.push({mesh:m, id:'__cat_'+k, cat:k, isBranch:true, _worldPos:catPos[k]});
   });
-  
-  // Draw leaf nodes
-  const leafGroup=document.createElementNS(ns,'g');
-  svg.appendChild(leafGroup);
+
+  // leaves
   DATA.forEach(d=>{
-    const cat=CATS[d.cat];
-    const g=document.createElementNS(ns,'g');
-    g.setAttribute('class','leaf-node');
-    g.setAttribute('data-id',d.id);
-    g.style.cursor='pointer';
-    g.addEventListener('click',e=>{e.stopPropagation();openModal(d.id)});
-    
-    // Title sized to fit
-    const titleLen=d.title.length;
-    const w=Math.max(110,titleLen*9+30);
-    
-    const rect=document.createElementNS(ns,'rect');
-    rect.setAttribute('x',d._x-w/2);
-    rect.setAttribute('y',d._y-20);
-    rect.setAttribute('width',w);
-    rect.setAttribute('height','40');
-    rect.setAttribute('rx','8');
-    rect.setAttribute('fill',cat.bg);
-    rect.setAttribute('stroke',cat.color);
-    rect.setAttribute('stroke-width','1.5');
-    g.appendChild(rect);
-    
-    const text=document.createElementNS(ns,'text');
-    text.setAttribute('x',d._x);
-    text.setAttribute('y',d._y+5);
-    text.setAttribute('text-anchor','middle');
-    text.setAttribute('fill',cat.color);
-    text.setAttribute('font-size','13');
-    text.setAttribute('font-weight','500');
-    text.textContent=d.title;
-    g.appendChild(text);
-    
-    leafGroup.appendChild(g);
+    const m = addSphere(d._pos, 6.5, CATS[d.cat].color, 0.35);
+    nodes3D.push({mesh:m, id:d.id, cat:d.cat, isLeaf:true, _worldPos:d._pos});
   });
-  
-  // Center node (draw last to be on top)
-  const centerG=document.createElementNS(ns,'g');
-  centerG.style.cursor='pointer';
-  centerG.addEventListener('click',resetView);
-  
-  const circle=document.createElementNS(ns,'circle');
-  circle.setAttribute('cx',CX);
-  circle.setAttribute('cy',CY);
-  circle.setAttribute('r',CENTER_R);
-  circle.setAttribute('fill',centerFill);
-  centerG.appendChild(circle);
-  
-  const t1=document.createElementNS(ns,'text');
-  t1.setAttribute('x',CX);
-  t1.setAttribute('y',CY-6);
-  t1.setAttribute('text-anchor','middle');
-  t1.setAttribute('fill',centerText);
-  t1.setAttribute('font-size','15');
-  t1.setAttribute('font-weight','500');
-  t1.textContent='Entrevista';
-  centerG.appendChild(t1);
-  
-  const t2=document.createElementNS(ns,'text');
-  t2.setAttribute('x',CX);
-  t2.setAttribute('y',CY+14);
-  t2.setAttribute('text-anchor','middle');
-  t2.setAttribute('fill',centerText);
-  t2.setAttribute('font-size','15');
-  t2.setAttribute('font-weight','500');
-  t2.textContent='PMI';
-  centerG.appendChild(t2);
-  
-  svg.appendChild(centerG);
 }
 
-// Pan & Zoom
-let scale=1, panX=0, panY=0;
-let isPanning=false, startX=0, startY=0, startPanX=0, startPanY=0;
-const wrap=document.getElementById('canvas-wrap');
-const svg=document.getElementById('mindmap');
-
-function updateTransform(){
-  svg.style.transform=`translate(${panX}px,${panY}px) scale(${scale})`;
-  svg.style.transformOrigin='center center';
-  document.getElementById('zoom-info').textContent=Math.round(scale*100)+'%';
+// ─────────────────────────────────────────────
+// HTML LABELS
+// ─────────────────────────────────────────────
+function buildLabels(){
+  const container = document.getElementById('labels');
+  container.innerHTML='';
+  nodes3D.forEach(n=>{
+    const el = document.createElement('div');
+    el.className = 'nlabel';
+    if(n.isCenter){
+      el.innerHTML = `<div class="nlabel-center">Entrevista PMI</div>`;
+      el.onclick = resetCamera;
+    } else if(n.isBranch){
+      const k = n.id.replace('__cat_','');
+      el.innerHTML = `<div class="nlabel-branch" style="background:${CATS[k].color}">${CATS[k].label}</div>`;
+      el.onclick = ()=>filterByCategory(k);
+    } else {
+      const d = DATA.find(x=>x.id===n.id);
+      const cat = CATS[d.cat];
+      el.setAttribute('data-id',n.id);
+      el.title = d.short;
+      el.innerHTML = `<div class="nlabel-leaf" style="background:${cat.bg};border-color:${cat.color};color:${cat.color}">${d.title}</div>`;
+      el.onclick = ()=>openDetail(n.id);
+    }
+    container.appendChild(el);
+    n.labelEl = el;
+  });
 }
 
-function zoom(factor){
-  scale=Math.max(0.4,Math.min(3,scale*factor));
-  updateTransform();
+function updateLabels(){
+  const vp = new THREE.Vector3();
+  nodes3D.forEach(n=>{
+    n.mesh.getWorldPosition(vp);
+    vp.project(camera);
+    const x = (vp.x*0.5+0.5)*innerWidth;
+    const y = (-vp.y*0.5+0.5)*innerHeight;
+    n.labelEl.style.left = x+'px';
+    n.labelEl.style.top  = y+'px';
+    const behind = vp.z >= 1;
+    const depth = Math.max(0, Math.min(1, 1 - vp.z*0.85));
+    n.labelEl.style.opacity = behind ? '0' : String(Math.max(0.12, depth));
+    n.labelEl.style.zIndex  = Math.round(depth*900);
+    n.labelEl.style.pointerEvents = (!behind && depth>0.32) ? 'all' : 'none';
+  });
 }
 
-function resetView(){
-  scale=1;panX=0;panY=0;
-  updateTransform();
-  document.querySelectorAll('.leaf-node,.branch-node').forEach(n=>{n.style.opacity='1'});
+// ─────────────────────────────────────────────
+// CAMERA ORBIT (no CDN dependency)
+// ─────────────────────────────────────────────
+let phi = Math.PI/2 - 0.12, theta = 0, radius = 720;
+let dphi = 0, dtheta = 0, dRadius = 0;
+let isDragging = false, sx=0, sy=0;
+let autoRot = true, resumeTimer;
+
+function updateCamera(){
+  if(autoRot) theta -= 0.004;
+  theta  += dtheta * 0.9; dtheta  *= 0.08;
+  phi    += dphi   * 0.9; dphi    *= 0.08;
+  radius += dRadius* 0.9; dRadius *= 0.08;
+
+  phi    = Math.max(0.18, Math.min(Math.PI-0.18, phi));
+  radius = Math.max(250, Math.min(1400, radius));
+
+  camera.position.set(
+    radius * Math.sin(phi) * Math.sin(theta),
+    radius * Math.cos(phi),
+    radius * Math.sin(phi) * Math.cos(theta)
+  );
+  camera.lookAt(0,0,0);
+  document.getElementById('zoom-info').textContent = Math.round(720/radius*100)+'%';
 }
 
-wrap.addEventListener('mousedown',e=>{
-  if(e.target.closest('.leaf-node')||e.target.closest('.branch-node'))return;
-  isPanning=true;
-  wrap.classList.add('dragging');
-  startX=e.clientX;
-  startY=e.clientY;
-  startPanX=panX;
-  startPanY=panY;
+function pauseRotation(){
+  autoRot = false;
+  clearTimeout(resumeTimer);
+  resumeTimer = setTimeout(()=>autoRot=true, 4000);
+}
+
+const canvas3d = document.getElementById('c3d');
+canvas3d.addEventListener('mousedown', e=>{
+  if(e.button!==0) return;
+  isDragging=true; sx=e.clientX; sy=e.clientY;
+  canvas3d.classList.add('dragging');
+  pauseRotation();
 });
-window.addEventListener('mousemove',e=>{
-  if(!isPanning)return;
-  panX=startPanX+(e.clientX-startX);
-  panY=startPanY+(e.clientY-startY);
-  updateTransform();
+window.addEventListener('mousemove', e=>{
+  if(!isDragging) return;
+  dtheta -= (e.clientX-sx)*0.006; dphi -= (e.clientY-sy)*0.006;
+  sx=e.clientX; sy=e.clientY;
 });
-window.addEventListener('mouseup',()=>{isPanning=false;wrap.classList.remove('dragging')});
-
-wrap.addEventListener('wheel',e=>{
+window.addEventListener('mouseup', ()=>{ isDragging=false; canvas3d.classList.remove('dragging'); });
+canvas3d.addEventListener('wheel', e=>{
   e.preventDefault();
-  const factor=e.deltaY<0?1.1:0.9;
-  zoom(factor);
+  dRadius += e.deltaY * 0.55;
+  pauseRotation();
 },{passive:false});
 
 // Touch
-let lastTouchDist=0;
-wrap.addEventListener('touchstart',e=>{
+let tDist = 0, tDragging = false, tsx=0, tsy=0;
+canvas3d.addEventListener('touchstart', e=>{
   if(e.touches.length===1){
-    if(e.target.closest('.leaf-node')||e.target.closest('.branch-node'))return;
-    isPanning=true;
-    startX=e.touches[0].clientX;
-    startY=e.touches[0].clientY;
-    startPanX=panX;
-    startPanY=panY;
+    tDragging=true; tsx=e.touches[0].clientX; tsy=e.touches[0].clientY; pauseRotation();
   } else if(e.touches.length===2){
-    isPanning=false;
-    const dx=e.touches[0].clientX-e.touches[1].clientX;
-    const dy=e.touches[0].clientY-e.touches[1].clientY;
-    lastTouchDist=Math.sqrt(dx*dx+dy*dy);
+    tDragging=false;
+    const dx=e.touches[0].clientX-e.touches[1].clientX, dy=e.touches[0].clientY-e.touches[1].clientY;
+    tDist=Math.sqrt(dx*dx+dy*dy);
   }
 },{passive:true});
-
-wrap.addEventListener('touchmove',e=>{
-  if(e.touches.length===1&&isPanning){
-    panX=startPanX+(e.touches[0].clientX-startX);
-    panY=startPanY+(e.touches[0].clientY-startY);
-    updateTransform();
-    e.preventDefault();
+canvas3d.addEventListener('touchmove', e=>{
+  e.preventDefault();
+  if(e.touches.length===1&&tDragging){
+    dtheta -= (e.touches[0].clientX-tsx)*0.007; dphi -= (e.touches[0].clientY-tsy)*0.007;
+    tsx=e.touches[0].clientX; tsy=e.touches[0].clientY;
   } else if(e.touches.length===2){
-    const dx=e.touches[0].clientX-e.touches[1].clientX;
-    const dy=e.touches[0].clientY-e.touches[1].clientY;
+    const dx=e.touches[0].clientX-e.touches[1].clientX, dy=e.touches[0].clientY-e.touches[1].clientY;
     const dist=Math.sqrt(dx*dx+dy*dy);
-    if(lastTouchDist){
-      const factor=dist/lastTouchDist;
-      scale=Math.max(0.4,Math.min(3,scale*factor));
-      updateTransform();
-    }
-    lastTouchDist=dist;
-    e.preventDefault();
+    if(tDist) dRadius += (tDist-dist)*2.5;
+    tDist=dist;
   }
 },{passive:false});
+canvas3d.addEventListener('touchend', ()=>{ tDragging=false; tDist=0; });
 
-wrap.addEventListener('touchend',()=>{isPanning=false;lastTouchDist=0});
+// ─────────────────────────────────────────────
+// ANIMATION LOOP
+// ─────────────────────────────────────────────
+function animate(){
+  animId = requestAnimationFrame(animate);
+  if(!is3D) return;
+  updateCamera();
+  renderer.render(scene,camera);
+  updateLabels();
+}
 
-// Search
-function searchNodes(){
-  const q=document.getElementById('search').value.toLowerCase().trim();
-  document.querySelectorAll('.leaf-node').forEach(n=>{
-    const id=n.getAttribute('data-id');
-    const d=DATA.find(x=>x.id===id);
-    if(!q){n.style.opacity='1';return}
-    const hay=(d.title+d.short+d.terms.map(t=>t.name+t.def).join(' ')+d.interviewer+d.answer+d.myNum).toLowerCase();
-    n.style.opacity=hay.includes(q)?'1':'0.15';
-  });
-  document.querySelectorAll('.branch-node').forEach(n=>{
-    const cat=n.getAttribute('data-cat');
-    if(!q){n.style.opacity='1';return}
-    const hasMatch=DATA.filter(d=>d.cat===cat).some(d=>{
-      const hay=(d.title+d.short+d.terms.map(t=>t.name+t.def).join(' ')+d.interviewer+d.answer+d.myNum).toLowerCase();
-      return hay.includes(q);
+function onResize(){
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+}
+
+// ─────────────────────────────────────────────
+// UI: VIEW TOGGLE
+// ─────────────────────────────────────────────
+function setView(v){
+  is3D = v==='3d';
+  document.getElementById('view-3d').style.display    = is3D ? '' : 'none';
+  document.getElementById('view-cards').style.display = is3D ? 'none' : 'block';
+  document.getElementById('legend').style.display     = is3D ? '' : 'none';
+  document.getElementById('hint').style.display       = is3D ? '' : 'none';
+  document.getElementById('zoom-info').style.display  = is3D ? '' : 'none';
+  document.getElementById('btn-reset').style.display  = is3D ? '' : 'none';
+  document.getElementById('btn-3d').classList.toggle('active', is3D);
+  document.getElementById('btn-cards').classList.toggle('active', !is3D);
+  if(is3D) resetView3D();
+}
+
+// ─────────────────────────────────────────────
+// UI: SEARCH
+// ─────────────────────────────────────────────
+function onSearch(){
+  const q = document.getElementById('search').value.toLowerCase().trim();
+  if(is3D){
+    nodes3D.forEach(n=>{
+      if(n.isCenter) return;
+      if(n.isBranch){
+        const k = n.id.replace('__cat_','');
+        const hit = !q || DATA.filter(d=>d.cat===k).some(d=>matchQ(d,q));
+        n.labelEl.style.filter = hit ? '' : 'grayscale(1)';
+        n.mesh.material.emissiveIntensity = hit ? (k?0.55:0.35) : 0.05;
+        n.mesh.material.opacity = hit ? 1 : 0.2;
+        n.mesh.material.transparent = !hit;
+        return;
+      }
+      const d = DATA.find(x=>x.id===n.id);
+      const hit = !q || matchQ(d,q);
+      n.labelEl.querySelector('div').style.opacity = hit?'1':'0.12';
+      n.mesh.material.emissiveIntensity = hit ? 0.35 : 0.03;
+      n.mesh.material.opacity = hit ? 1 : 0.1;
+      n.mesh.material.transparent = !hit;
     });
-    n.style.opacity=hasMatch?'1':'0.3';
+  } else {
+    document.querySelectorAll('.card').forEach(c=>{
+      const d = DATA.find(x=>x.id===c.getAttribute('data-id'));
+      c.style.display = (!q||matchQ(d,q)) ? '' : 'none';
+    });
+  }
+}
+
+function matchQ(d,q){
+  return (d.title+' '+d.short+' '+(d.terms||[]).map(t=>t.name+' '+t.def+' '+t.ex).join(' ')+' '+d.interviewer+' '+d.answer+' '+d.myNum).toLowerCase().includes(q);
+}
+
+// ─────────────────────────────────────────────
+// UI: FILTER BY CATEGORY
+// ─────────────────────────────────────────────
+function filterByCategory(k){
+  pauseRotation();
+  nodes3D.forEach(n=>{
+    if(n.isCenter){ n.labelEl.style.opacity='0.3'; return; }
+    if(n.isBranch){
+      const ck = n.id.replace('__cat_','');
+      n.labelEl.style.opacity = ck===k?'1':'0.12';
+      n.mesh.material.emissiveIntensity = ck===k?0.6:0.05;
+      return;
+    }
+    const d = DATA.find(x=>x.id===n.id);
+    const hit = d.cat===k;
+    n.labelEl.style.opacity = hit?'1':'0.06';
+    n.mesh.material.emissiveIntensity = hit?0.45:0.03;
+    n.mesh.material.opacity = hit?1:0.08;
+    n.mesh.material.transparent = !hit;
   });
 }
 
-function filterByCategory(cat){
-  document.querySelectorAll('.leaf-node').forEach(n=>{
-    const id=n.getAttribute('data-id');
-    const d=DATA.find(x=>x.id===id);
-    n.style.opacity=d.cat===cat?'1':'0.2';
-  });
-  document.querySelectorAll('.branch-node').forEach(n=>{
-    n.style.opacity=n.getAttribute('data-cat')===cat?'1':'0.4';
+function resetView3D(){
+  nodes3D.forEach(n=>{
+    n.labelEl.style.opacity='';
+    n.labelEl.style.filter='';
+    if(n.mesh.material){
+      n.mesh.material.opacity=1;
+      n.mesh.material.transparent=false;
+      n.mesh.material.emissiveIntensity = n.isCenter?0.7:n.isBranch?0.55:0.35;
+    }
   });
 }
 
-// Modal
-function openModal(id){
-  const d=DATA.find(x=>x.id===id);
-  if(!d)return;
-  document.getElementById('modal-body').innerHTML=`
-    <div class="modal-title">${d.title}</div>
-    <div class="modal-sub">${d.short}</div>
-    <div class="section-label">Definiciones</div>
+function resetCamera(){
+  phi=Math.PI/2-0.12; theta=0; radius=720;
+  dphi=0; dtheta=0; dRadius=0;
+  autoRot=true;
+  resetView3D();
+  document.getElementById('search').value='';
+  onSearch();
+}
+
+// ─────────────────────────────────────────────
+// UI: DETAIL PANEL
+// ─────────────────────────────────────────────
+function openDetail(id){
+  const d = DATA.find(x=>x.id===id);
+  if(!d) return;
+  const cat = CATS[d.cat];
+  const bc = CAT_BOX[d.cat]||'box-amber';
+  document.getElementById('detail-body').innerHTML = `
+    <div class="d-cat" style="color:${cat.color};clear:both">${cat.label}</div>
+    <div class="d-title">${d.title}</div>
+    <div class="d-sub">${d.short}</div>
+    <div class="sec-label">Definiciones</div>
     ${d.terms.map(t=>`
       <div class="term-block">
-        <div class="term-block-name">${t.name}</div>
-        <div class="definition">${t.def}</div>
-        ${t.ex?`<div class="info-box box-blue" style="margin-top:6px"><i class="ti ti-bulb"></i> ${t.ex}</div>`:''}
+        <div class="term-name">${t.name}</div>
+        <div class="def-text">${t.def}</div>
+        ${t.ex?`<div class="info-box box-blue" style="margin-top:6px"><i class="ti ti-bulb"></i><span>${t.ex}</span></div>`:''}
       </div>`).join('')}
-    <div class="section-label">Qué espera el entrevistador</div>
-    <div class="info-box box-green"><i class="ti ti-user-check"></i> ${d.interviewer}</div>
-    <div class="section-label">Respuesta modelo (90 seg)</div>
-    <div class="info-box box-purple"><i class="ti ti-message"></i> ${d.answer}</div>
-    <div class="section-label">Tu contexto real</div>
-    <div class="info-box box-amber"><i class="ti ti-star"></i> ${d.myNum}</div>
+    <div class="sec-label">Qué espera el entrevistador</div>
+    <div class="info-box box-green"><i class="ti ti-user-check"></i><span>${d.interviewer}</span></div>
+    <div class="sec-label">Respuesta modelo (90 seg)</div>
+    <div class="info-box box-purple"><i class="ti ti-message-circle"></i><span>${d.answer}</span></div>
+    <div class="sec-label">Tu contexto real</div>
+    <div class="info-box ${bc}"><i class="ti ti-star"></i><span>${d.myNum}</span></div>
   `;
-  document.getElementById('overlay').classList.add('show');
+  document.getElementById('detail-overlay').classList.add('show');
   document.body.style.overflow='hidden';
 }
 
-function closeModal(){
-  document.getElementById('overlay').classList.remove('show');
+function closeDetail(e){
+  if(e && e.target!==document.getElementById('detail-overlay')) return;
+  document.getElementById('detail-overlay').classList.remove('show');
   document.body.style.overflow='';
 }
 
-function closeOutside(e){
-  if(e.target===document.getElementById('overlay'))closeModal();
+// ─────────────────────────────────────────────
+// UI: CARDS VIEW
+// ─────────────────────────────────────────────
+function buildCards(){
+  const catKeys = Object.keys(CATS);
+  document.getElementById('cat-tabs').innerHTML =
+    `<button class="cat-tab active" onclick="filterCards('all',this)">Todos (${DATA.length})</button>`+
+    catKeys.map(k=>{
+      const n = DATA.filter(d=>d.cat===k).length;
+      return `<button class="cat-tab" style="" onclick="filterCards('${k}',this)">${CATS[k].label} <span style="opacity:.6">${n}</span></button>`;
+    }).join('');
+
+  document.getElementById('cards-grid').innerHTML = DATA.map(d=>{
+    const cat = CATS[d.cat];
+    return `<div class="card" data-id="${d.id}" data-cat="${d.cat}" onclick="openDetail('${d.id}')"
+      style="border-top-color:${cat.color}">
+      <div class="card-tag" style="color:${cat.color}">${cat.label}</div>
+      <div class="card-title">${d.title}</div>
+      <div class="card-sub">${d.short}</div>
+    </div>`;
+  }).join('');
 }
 
-document.addEventListener('keydown',e=>{
-  if(e.key==='Escape')closeModal();
-  if(e.key==='+'||e.key==='=')zoom(1.2);
-  if(e.key==='-')zoom(0.8);
-  if(e.key==='0')resetView();
+function filterCards(cat, btn){
+  document.querySelectorAll('.cat-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.card').forEach(c=>{
+    c.style.display = (cat==='all'||c.getAttribute('data-cat')===cat) ? '' : 'none';
+  });
+}
+
+// ─────────────────────────────────────────────
+// UI: LEGEND
+// ─────────────────────────────────────────────
+function buildLegend(){
+  document.getElementById('legend').innerHTML =
+    Object.entries(CATS).map(([k,v])=>
+      `<div class="legend-row" onclick="filterByCategory('${k}');setView('3d')">
+        <span class="legend-dot" style="background:${v.color}"></span>${v.label}
+      </div>`
+    ).join('');
+}
+
+// ─────────────────────────────────────────────
+// KEYBOARD SHORTCUTS
+// ─────────────────────────────────────────────
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape') closeDetail();
+  if(e.key==='r'||e.key==='R') resetCamera();
+  if(e.key==='+'||e.key==='=') { dRadius-=60; pauseRotation(); }
+  if(e.key==='-') { dRadius+=60; pauseRotation(); }
+  if(e.key==='1') setView('3d');
+  if(e.key==='2') setView('cards');
 });
 
-// Init
-buildMindmap();
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+initThree();
+buildScene();
+buildLabels();
+buildCards();
+buildLegend();
+animate();
 </script>
 </body>
 </html>
